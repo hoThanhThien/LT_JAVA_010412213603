@@ -10,18 +10,20 @@ export default function YouTubeVideos() {
   }
 
   return (
-    <div className="flex gap-10 justify-center items-center mt-20">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-10 mt-10 sm:mt-14 max-w-5xl mx-auto">
       <iframe
-        src="https://www.youtube.com/embed/hz7ZNd_wEAY?controls=0&showinfo=0&rel=0&autoplay=1&loop=1"
-        width="40%"
-        height="360px"
-        className="rounded-2xl"
+        src="https://www.youtube.com/embed/hz7ZNd_wEAY?rel=0"
+        title="HERAMO Video 1"
+        allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowFullScreen
+        className="w-full aspect-video rounded-2xl border-0 shadow-md"
       />
       <iframe
-        src="https://www.youtube.com/embed/-jLGktu6Mlc?controls=0&showinfo=0&rel=0&autoplay=1&loop=1"
-        width="40%"
-        height="360px"
-        className="rounded-2xl"
+        src="https://www.youtube.com/embed/-jLGktu6Mlc?rel=0"
+        title="HERAMO Video 2"
+        allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowFullScreen
+        className="w-full aspect-video rounded-2xl border-0 shadow-md"
       />
     </div>
   );

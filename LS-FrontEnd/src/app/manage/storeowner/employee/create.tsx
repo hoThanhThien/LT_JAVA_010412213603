@@ -6,6 +6,7 @@ import type { FormProps } from "antd";
 import { EmployeeType } from "@/schemaValidations/employee.schema";
 import { toast } from "react-toastify";
 import employeeApiRequests from "@/apiRequests/employee";
+import { handleErrorApi } from "@/lib/utils";
 
 export const CreateEmployeeByStoreOwner = (props: {
   openModalCreate: boolean;
@@ -35,12 +36,7 @@ export const CreateEmployeeByStoreOwner = (props: {
       refreshTable();
     } catch (error: any) {
       setIsSubmit(false);
-      toast.error(error, {
-        position: "bottom-left",
-        autoClose: 3000,
-        hideProgressBar: false,
-        closeOnClick: false,
-      });
+      handleErrorApi({ error });
     }
   };
 

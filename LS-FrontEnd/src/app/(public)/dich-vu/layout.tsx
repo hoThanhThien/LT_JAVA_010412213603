@@ -62,12 +62,12 @@ const listGiatHapSayKhoFAQ = [
   },
   {
     id: 2,
-    question: "Giặt khô là gì, quy trình giặt khô của HERAMO như thế nào?",
+    question: "Giá giặt hấp, giặt khô tại HERAMO là bao nhiêu?",
     answer: "Giá giặt hấp áo vest tại HERAMO chỉ từ 80K.",
   },
   {
     id: 3,
-    question: "Giặt khô là gì, quy trình giặt khô của HERAMO như thế nào?",
+    question: "Thời gian giặt hấp, giặt khô mất bao lâu?",
     answer:
       "Thời gian giặt khô tiêu chuẩn tại HERAMO dao động từ 2 - 3 ngày. Đây là thời gian cần thiết để kiểm tra phân loại, xử lý với dung môi giặt khô chuyên dụng, ủi pressing và thổi phom. Nếu bạn cần đồ trong thời gian gấp, liên hệ ngay đến Hotline 19003286 để được tư vấn và hỗ trợ nhanh nhất.",
   },
@@ -94,7 +94,7 @@ const listVeSinhGiayFAQ = [
   },
   {
     id: 2,
-    question: "Giá giặt giày là bao nhiêu?",
+    question: "Thời gian vệ sinh giày mất bao lâu?",
     answer:
       "Thời gian vệ sinh giày tiêu chuẩn tại HERAMO dao động từ 2 - 3 ngày. Đây là thời gian cần thiết để làm sạch các vết bẩn bên trong, bên ngoài giày; hấp khô & khử mùi bằng tia UV.",
   },
@@ -220,72 +220,75 @@ export default function ServiceLayout({
     <div>
       <div>{children}</div>
       <div>
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="text-4xl font-bold text-center">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+          <div className="text-3xl sm:text-4xl font-bold text-center">
             Dịch vụ giao nhận
           </div>
-          <div className="text-base text-center text-gray-400 mt-4 mb-15 w-[50%] mx-auto">
+          <div className="text-sm sm:text-base text-center text-gray-500 mt-4 mb-10 sm:mb-14 max-w-2xl mx-auto">
             Dịch vụ giao nhận tận nơi của HERAMO mang đến trải nghiệm nhanh
             chóng và an toàn, với hơn 90% khách hàng hài lòng. Đội ngũ shipper
             chuyên nghiệp được đào tạo bài bản, luôn mặc đồng phục và cung cấp
             biên nhận điện tử khi giao hàng.
           </div>
-          <div className="grid grid-cols-2">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
             <div>
-              <div className="text-xl font-bold">
+              <div className="text-lg sm:text-xl font-bold">
                 Phí giao nhận tiết kiệm hơn 50% so với các công ty vận chuyển*:
               </div>
-              <div className="w-[65%] flex flex-col gap-4 my-5">
-                <div className="flex items-start gap-5">
+              <div className="flex flex-col gap-4 my-5 max-w-lg">
+                <div className="flex items-start gap-4">
                   <Image
                     src="/ve-chung-toi/checked.svg"
                     alt="Checked"
-                    width="32"
-                    height="32"
+                    width={28}
+                    height={28}
+                    className="shrink-0 mt-0.5"
                   />
-                  <span className="text-xl">
-                    15.000/chiều - Quận 1, 3, 4 ,5 ,10, Phú Nhuận, Gò Vấp, Tân
+                  <span className="text-base sm:text-lg">
+                    15.000/chiều - Quận 1, 3, 4, 5, 10, Phú Nhuận, Gò Vấp, Tân
                     Bình, Bình Thạnh
                   </span>
                 </div>
-                <div className="flex items-start gap-5">
+                <div className="flex items-start gap-4">
                   <Image
                     src="/ve-chung-toi/checked.svg"
                     alt="Checked"
-                    width="32"
-                    height="32"
+                    width={28}
+                    height={28}
+                    className="shrink-0 mt-0.5"
                   />
-                  <span className="text-xl">
+                  <span className="text-base sm:text-lg">
                     20.000/chiều - Quận 2, 6, 7, 8, 11, Tân Phú
                   </span>
                 </div>
-                <div className="flex items-start gap-5">
+                <div className="flex items-start gap-4">
                   <Image
                     src="/ve-chung-toi/checked.svg"
                     alt="Checked"
-                    width="32"
-                    height="32"
+                    width={28}
+                    height={28}
+                    className="shrink-0 mt-0.5"
                   />
-                  <span className="text-xl">
+                  <span className="text-base sm:text-lg">
                     25.000/chiều - Quận 12, 9, Bình Tân, Thủ Đức, Bình Chánh,
                     Nhà Bè
                   </span>
                 </div>
               </div>
-              <div className="text-xl font-bold">
+              <div className="text-lg sm:text-xl font-bold">
                 Đặc biệt, miễn phí giao nhận 2 chiều khi đặt đơn từ 1.000.000.
               </div>
-              <div className="text-sm text-gray-400 mt-4">
+              <div className="text-sm text-gray-500 mt-4">
                 (*) Áp dụng cho đơn hàng từ 350.000. Đối với đơn dưới 350.000,
                 phí giao nhận sẽ có sự thay đổi.
               </div>
             </div>
-            <div>
+            <div className="flex justify-center">
               <Image
                 src="/dich-vu/shipper-info.png"
                 alt="Shipper Info"
-                width="458"
-                height="384"
+                width={458}
+                height={384}
                 className="w-full max-w-[458px] h-auto"
               />
             </div>
@@ -296,16 +299,18 @@ export default function ServiceLayout({
         <Comment />
         <DownloadApp />
         {listFAQ.length > 0 && (
-          <div className="max-w-7xl mx-auto px-4 py-12">
-            <div className="text-4xl font-bold text-center">FAQ</div>
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div className="text-3xl sm:text-4xl font-bold text-center mb-6">
+              FAQ
+            </div>
             <Accordion type="single" collapsible>
               {listFAQ.map((item) => {
                 return (
                   <AccordionItem key={item.id} value={`item-${item.id}`}>
-                    <AccordionTrigger className="text-xl font-bold cursor-pointer">
+                    <AccordionTrigger className="text-base sm:text-xl font-bold text-left cursor-pointer">
                       {item.question}
                     </AccordionTrigger>
-                    <AccordionContent className="text-base">
+                    <AccordionContent className="text-sm sm:text-base text-gray-700 leading-relaxed">
                       {item.answer}
                     </AccordionContent>
                   </AccordionItem>

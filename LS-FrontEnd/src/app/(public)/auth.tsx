@@ -61,7 +61,11 @@ export default function Auth() {
                 />
               </TabsContent>
               <TabsContent value="otp">
-                <Otp dataRegister={dataRegister} setOpenAuth={setOpenAuth} />
+                <Otp
+                  dataRegister={dataRegister}
+                  setOpenAuth={setOpenAuth}
+                  onBack={() => setActiveTab("register")}
+                />
               </TabsContent>
               <TabsContent value="forgot-password">
                 <ForgotPassword

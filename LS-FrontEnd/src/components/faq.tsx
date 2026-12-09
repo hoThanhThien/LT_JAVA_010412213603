@@ -52,33 +52,29 @@ const listFAQ = [
 ];
 export default function FAQ() {
   return (
-    <>
-      <div className="max-w-7xl mx-auto px-4">
-        <div className="text-4xl font-bold text-center">FAQ</div>
-        <Accordion type="single" collapsible>
-          {listFAQ.map((item) => {
-            return (
-              <AccordionItem key={item.id} value={`item-${item.id}`}>
-                <AccordionTrigger className="text-xl font-bold">
-                  {item.question}
-                </AccordionTrigger>
-                <AccordionContent className="text-base">
-                  {item.answer}
-                  <ul className="list-disc ml-10 space-y-2">
-                    {item.list && (
-                      <div className="text-base">
-                        {item.list.map((item) => {
-                          return <li key={item}>{item}</li>;
-                        })}
-                      </div>
-                    )}
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="text-3xl sm:text-4xl font-bold text-center mb-6">FAQ</div>
+      <Accordion type="single" collapsible>
+        {listFAQ.map((item) => {
+          return (
+            <AccordionItem key={item.id} value={`item-${item.id}`}>
+              <AccordionTrigger className="text-base sm:text-xl font-bold text-left cursor-pointer">
+                {item.question}
+              </AccordionTrigger>
+              <AccordionContent className="text-sm sm:text-base text-gray-700 leading-relaxed">
+                <p>{item.answer}</p>
+                {item.list && (
+                  <ul className="list-disc ml-6 sm:ml-10 mt-2 space-y-1.5">
+                    {item.list.map((entry) => (
+                      <li key={entry}>{entry}</li>
+                    ))}
                   </ul>
-                </AccordionContent>
-              </AccordionItem>
-            );
-          })}
-        </Accordion>
-      </div>
-    </>
+                )}
+              </AccordionContent>
+            </AccordionItem>
+          );
+        })}
+      </Accordion>
+    </div>
   );
 }

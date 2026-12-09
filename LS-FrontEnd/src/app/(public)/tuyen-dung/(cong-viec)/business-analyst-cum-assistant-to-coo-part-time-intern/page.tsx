@@ -2,8 +2,8 @@
 
 export default function page() {
   return (
-    <div className="max-w-7xl mx-auto px-24">
-      <div className="text-3xl font-semibold uppercase text-center mb-10">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div className="text-2xl sm:text-3xl font-semibold uppercase text-center mb-8">
         BUSINESS ANALYST cum ASSISTANT TO COO (PART-TIME / INTERN)
       </div>
       <div className="flex flex-col gap-5">
@@ -45,7 +45,7 @@ export default function page() {
             trường, thực hiện, cung cấp những kinh nghiệm có giá trị trong môi
             trường năng động và nhịp độ nhanh.
           </div>
-          <div className="ml-10">
+          <div className="ml-2 sm:ml-6 space-y-4">
             <div>
               <div className="text-xl font-normal">
                 I Phân tích và báo cáo kinh doanh (hợp tác với Chuyên viên phân

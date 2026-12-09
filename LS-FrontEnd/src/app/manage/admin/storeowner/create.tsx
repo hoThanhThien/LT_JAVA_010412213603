@@ -6,6 +6,7 @@ import type { FormProps } from "antd";
 import { toast } from "react-toastify";
 import { StoreOwnerType } from "@/schemaValidations/storeowner.schema";
 import storeOwnerApiRequests from "@/apiRequests/storeowner";
+import { handleErrorApi } from "@/lib/utils";
 
 export const CreateStoreOwnerByAdmin = (props: {
   openModalCreate: boolean;
@@ -35,12 +36,7 @@ export const CreateStoreOwnerByAdmin = (props: {
       refreshTable();
     } catch (error: any) {
       setIsSubmit(false);
-      toast.error(error, {
-        position: "bottom-left",
-        autoClose: 3000,
-        hideProgressBar: false,
-        closeOnClick: false,
-      });
+      handleErrorApi({ error });
     }
   };
 

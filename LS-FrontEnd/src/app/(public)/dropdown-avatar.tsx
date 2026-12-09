@@ -33,13 +33,21 @@ export default function DropdownAvatar() {
     if (logoutMutation.isPending) return;
     try {
       await logoutMutation.mutateAsync();
-      setIsAuth(false);
-      router.push("/");
     } catch (error) {
       handleErrorApi({
         error,
       });
+    } finally {
+      setIsAuth(false);
+      router.push("/");
     }
+  };
+
+  const roleLabels: Record<string, string> = {
+    Admin: "Quản trị viên",
+    StoreOwner: "Chủ cửa hàng",
+    Employee: "Nhân viên",
+    Customer: "Khách hàng",
   };
 
   return (
@@ -62,9 +70,16 @@ export default function DropdownAvatar() {
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuLabel>
-          {account?.username || "Tài khoản"}
+      <DropdownMenuContent align="end" className="min-w-52">
+        <DropdownMenuLabel className="flex flex-col gap-0.5">
+          <span className="truncate font-semibold">
+            {account?.username || "Tài khoản"}
+          </span>
+          {account?.role && (
+            <span className="text-[11px] font-normal text-muted-foreground">
+              {roleLabels[account.role] ?? account.role}
+            </span>
+          )}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
 
@@ -92,27 +107,34 @@ export default function DropdownAvatar() {
         )}
 
         <DropdownMenuItem asChild>
-          <Link href="https://www.messenger.com/t/331186783932984/">
+          <Link
+            href="https://www.messenger.com/t/331186783932984/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Hỗ trợ
           </Link>
         </DropdownMenuItem>
         {decodedAccessToken && decodedAccessToken.role === "Admin" && (
           <DropdownMenuItem asChild>
-            <Link href="/manage/admin">Quản lý</Link>
+            <Link href="/manage/admin">Trang quản lý</Link>
           </DropdownMenuItem>
         )}
         {decodedAccessToken && decodedAccessToken.role === "StoreOwner" && (
           <DropdownMenuItem asChild>
-            <Link href="/manage/storeowner">Quản lý</Link>
+            <Link href="/manage/storeowner">Trang quản lý</Link>
           </DropdownMenuItem>
         )}
         {decodedAccessToken && decodedAccessToken.role === "Employee" && (
           <DropdownMenuItem asChild>
-            <Link href="/manage/employee">Quản lý</Link>
+            <Link href="/manage/employee">Trang quản lý</Link>
           </DropdownMenuItem>
         )}
         <DropdownMenuSeparator />
-        <DropdownMenuItem className="cursor-pointer" onClick={logout}>
+        <DropdownMenuItem
+          className="cursor-pointer text-red-600 focus:text-red-600"
+          onClick={logout}
+        >
           Đăng xuất
         </DropdownMenuItem>
       </DropdownMenuContent>

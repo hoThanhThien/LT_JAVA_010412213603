@@ -43,32 +43,34 @@ const listFounder = [
 
 export default function Founder() {
   return (
-    <div className="mx-auto bg-gray-200 py-24 px-[300px]">
-      <div className="text-center text-4xl font-bold">
-        Đội ngũ sáng lập và cố vấn
-      </div>
-      <div>
-        <div className="flex flex-wrap gap-10 justify-center items-center mt-10">
+    <div className="bg-gray-100 py-14 sm:py-20 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl mx-auto">
+        <div className="text-center text-3xl sm:text-4xl font-bold">
+          Đội ngũ sáng lập và cố vấn
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-10">
           {listFounder.map((item) => {
             return (
               <div
                 key={item.id}
-                className="flex items-start gap-5 max-w-[45%] p-5 border border-gray-200 rounded-4xl bg-white"
+                className="flex flex-col sm:flex-row items-start gap-4 p-6 border border-gray-200 rounded-3xl bg-white shadow-xs"
               >
                 <Image
                   src={item.image}
-                  alt="Founder"
-                  width="72"
-                  height="72"
-                  className="w-[72px] h-[72px]"
+                  alt={item.name}
+                  width={72}
+                  height={72}
+                  className="w-[72px] h-[72px] rounded-full object-cover shrink-0"
                 />
                 <div>
-                  <div className="text-lg font-bold">{item.name}</div>
-                  <div className="text-sm text-gray-500 h-[60px]">
-                    <div>{item.position_1}</div>
-                    <div>{item.position_2}</div>
+                  <div className="text-lg font-bold text-gray-900">
+                    {item.name}
                   </div>
-                  <div className="text-sm text-gray-500 h-[100px]">
+                  <div className="text-sm font-medium text-amber-700 mt-1 space-y-0.5">
+                    <div>{item.position_1}</div>
+                    {item.position_2 && <div>{item.position_2}</div>}
+                  </div>
+                  <div className="text-sm text-gray-600 mt-3 leading-relaxed">
                     {item.description}
                   </div>
                 </div>

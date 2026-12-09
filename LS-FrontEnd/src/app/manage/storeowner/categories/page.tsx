@@ -91,9 +91,12 @@ export default function StoreOwnerManageService() {
     {
       title: "Ảnh",
       align: "center",
-      render: (_, entity) => (
-        <Image width={100} src={entity.imageDesc} alt="image" />
-      ),
+      render: (_, entity) =>
+        entity.imageDesc ? (
+          <Image width={80} src={entity.imageDesc} alt={entity.name} />
+        ) : (
+          <span className="text-xs text-gray-400">Chưa có ảnh</span>
+        ),
     },
 
     {
@@ -147,6 +150,7 @@ export default function StoreOwnerManageService() {
         actionRef={actionRef}
         cardBordered
         search={false}
+        scroll={{ x: "max-content" }}
         request={async (params) => {
           return await fetchData(params.current ?? 1, params.pageSize ?? 10);
         }}

@@ -6,6 +6,7 @@ import type { FormProps } from "antd";
 import { ShopType } from "@/schemaValidations/store.schema";
 import shopApiRequests from "@/apiRequests/shop";
 import { toast } from "react-toastify";
+import { handleErrorApi } from "@/lib/utils";
 
 export const EditStore = (props: {
   openModalUpdate: boolean;
@@ -39,8 +40,6 @@ export const EditStore = (props: {
   }, [dataUpdate, form]);
 
   const onFinish: FormProps<ShopType>["onFinish"] = async (values) => {
-    console.log(values);
-
     setIsSubmit(true);
 
     try {
@@ -60,7 +59,7 @@ export const EditStore = (props: {
       }
     } catch (error) {
       setIsSubmit(false);
-      console.log(error);
+      handleErrorApi({ error });
     }
   };
 

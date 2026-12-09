@@ -78,8 +78,8 @@ export default function CustomerAllOrder(props: {
       dataIndex: "orderStatus",
       align: "center",
       render: (_, entity) => (
-        <Tag color={entity.orderStatus === "DONE" ? "green" : "yellow"}>
-          {entity.orderStatus}
+        <Tag color={entity.orderStatus === "DONE" ? "green" : "gold"}>
+          {entity.orderStatus === "DONE" ? "Hoàn thành" : "Đang xử lý"}
         </Tag>
       ),
     },
@@ -101,7 +101,7 @@ export default function CustomerAllOrder(props: {
       <Modal
         title="Lịch sử đơn hàng"
         open={openOrder}
-        width={1000}
+        width="min(1000px, 95vw)"
         onCancel={() => {
           setOpenOrder(false);
           setIdCustomer("");
@@ -126,6 +126,7 @@ export default function CustomerAllOrder(props: {
           actionRef={actionRef}
           cardBordered
           search={false}
+          scroll={{ x: "max-content" }}
           params={{ idCustomer }}
           request={async (params) => {
             return await fetchData(

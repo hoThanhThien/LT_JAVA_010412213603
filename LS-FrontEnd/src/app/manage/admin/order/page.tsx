@@ -3,16 +3,28 @@
 import { useRef, useState } from "react";
 import type { ActionType, ProColumns } from "@ant-design/pro-components";
 import { ProTable } from "@ant-design/pro-components";
+import { EllipsisIcon } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { OrderListType } from "@/schemaValidations/order.schema";
 import orderApiRequests from "@/apiRequests/order";
 import { Tag } from "antd";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { formatCurrency } from "@/lib/utils";
+import { Detail } from "@/app/manage/employee/detail";
 
 export default function AdminOrder() {
   const mounted = useHydrated();
   const actionRef = useRef<ActionType>(null);
   const [loading, setLoading] = useState(false);
+  const [openViewDetail, setOpenViewDetail] = useState(false);
+  const [dataViewDetail, setDataViewDetail] = useState<OrderListType | null>(
+    null
+  );
 
   // Hàm fetch data riêng để có thể gọi lại khi cần
   const fetchData = async (page: number, size: number) => {
@@ -89,8 +101,8 @@ export default function AdminOrder() {
       dataIndex: "orderStatus",
       align: "center",
       render: (_, entity) => (
-        <Tag color={entity.orderStatus === "DONE" ? "green" : "yellow"}>
-          {entity.orderStatus}
+        <Tag color={entity.orderStatus === "DONE" ? "green" : "gold"}>
+          {entity.orderStatus === "DONE" ? "Hoàn thành" : "Đang xử lý"}
         </Tag>
       ),
     },
@@ -101,6 +113,30 @@ export default function AdminOrder() {
       align: "center",
       render: (_, entity) => <span>{formatCurrency(entity.totalAmount)}</span>,
     },
+    {
+      hideInSearch: true,
+      align: "center",
+      render(_, entity) {
+        return (
+          <DropdownMenu modal={false}>
+            <DropdownMenuTrigger asChild>
+              <EllipsisIcon className="cursor-pointer mx-auto" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem
+                onClick={() => {
+                  setDataViewDetail(entity);
+                  setOpenViewDetail(true);
+                }}
+                className="cursor-pointer"
+              >
+                Xem chi tiết
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        );
+      },
+    },
   ];
 
   return (
@@ -110,6 +146,7 @@ export default function AdminOrder() {
         actionRef={actionRef}
         cardBordered
         search={false}
+        scroll={{ x: "max-content" }}
         request={async (params) => {
           return await fetchData(params.current ?? 1, params.pageSize ?? 10);
         }}
@@ -119,12 +156,18 @@ export default function AdminOrder() {
           showSizeChanger: true,
           showTotal: (total, range) => (
             <div>
-              {range[0]}-{range[1]} trên {total} rows
+              {range[0]}-{range[1]} trên {total} dòng
             </div>
           ),
         }}
         headerTitle="Quản lý đơn hàng"
         loading={loading}
+      />
+      <Detail
+        openViewDetail={openViewDetail}
+        setOpenViewDetail={setOpenViewDetail}
+        dataViewDetail={dataViewDetail}
+        setDataViewDetail={setDataViewDetail}
       />
     </>
   );

@@ -28,7 +28,7 @@ export const Detail = (props: {
     <>
       <Drawer
         title="Xem chi tiết"
-        width={"50vw"}
+        width="min(640px, 95vw)"
         onClose={() => {
           setOpenViewDetail(false);
           setDataViewDetail(null);
@@ -68,11 +68,11 @@ export const Detail = (props: {
 
           <Descriptions.Item label="Trạng thái">
             <Tag
-              color={
-                dataViewDetail?.orderStatus === "DONE" ? "green" : "yellow"
-              }
+              color={dataViewDetail?.orderStatus === "DONE" ? "green" : "gold"}
             >
-              {dataViewDetail?.orderStatus}
+              {dataViewDetail?.orderStatus === "DONE"
+                ? "Hoàn thành"
+                : "Đang xử lý"}
             </Tag>
           </Descriptions.Item>
 

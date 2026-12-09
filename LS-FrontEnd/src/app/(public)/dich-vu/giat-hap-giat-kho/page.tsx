@@ -1,12 +1,13 @@
 "use client";
 
-import Image from "next/image";
-import { Swiper, SwiperSlide } from "swiper/react";
-import "swiper/swiper-bundle.css";
-import { Navigation } from "swiper/modules";
-import ButtonMessage from "@/components/ui/buttonMessage";
+import {
+  ServiceHeroBanner,
+  ServiceIntroSection,
+  ServicePriceSection,
+  ServiceProcessSection,
+} from "@/components/service-detail-sections";
 
-const listIntructions = [
+const listInstructions = [
   {
     id: 1,
     title: "Phân Loại, Gắn Tag, Kiểm Tra, Tẩy Điểm Dơ",
@@ -105,147 +106,26 @@ const listPrice = [
 export default function GiatHap() {
   return (
     <div>
-      <Image
-        src="/dich-vu/giat-say/bg.png"
-        alt="Background"
-        width="1200"
-        height="400"
-        className="w-full h-[400px] object-cover"
-      />
-      <div className="max-w-7xl mx-auto px-4">
-        <div className="flex gap-20 justify-center items-center py-12 px-24">
-          <Image
-            src="/dich-vu/banner.jpg"
-            alt="Banner"
-            width="400"
-            height="400"
-          />
-          <div className="w-[60%]">
-            <div className="text-4xl font-bold">
-              HERAMO - Giặt hấp giặt khô cao cấp 4.0
-            </div>
-            <div className="flex flex-col gap-4 text-base font-medium my-5">
-              <div>
-                HERAMO - Địa chỉ tin cậy cho dịch vụ giặt hấp giặt khô hàng đầu
-                tại TP. Hồ Chí Minh. Với 7 năm kinh nghiệm, 10 chi nhánh và được
-                tin dùng bởi hơn 136.000+ khách hàng, chúng tôi cam kết cam kết
-                mang đến cho bạn trải nghiệm khác biệt - hoàn toàn tiện lợi,
-                chất lượng vượt trội và an tâm tuyệt đối.
-              </div>
-              <div>
-                Quần áo của bạn sẽ được chăm sóc bằng quy trình giặt khô đúng
-                chuẩn với trang thiết bị máy móc hiện đại. Áp dụng quy trình xử
-                lý riêng biệt cho từng chất liệu và sử dụng dung môi giặt khô
-                cao cấp nhập khẩu. Nhằm đảm bảo quần áo sạch thơm và không gây
-                ảnh hưởng đến chất liệu, màu sắc, form dáng.
-              </div>
-              <div>
-                HERAMO tự hào là đơn vị tiên phong trong việc ứng dụng công nghệ
-                4.0 để cách mạng hóa trải nghiệm giặt ủi, vệ sinh truyền thống.
-                Hệ thống chuỗi cửa hàng và nhượng quyền của HERAMO trải dài khắp
-                TP. Hồ Chí Minh và đang có 10 chi nhánh. Hãy trải nghiệm sự khác
-                biệt cùng HERAMO ngay hôm nay!
-              </div>
-            </div>
-            <ButtonMessage
-              category="Giặt hấp"
-              className="bg-black text-white hover:bg-transparent hover:text-black border border-black px-9 py-3 rounded-4xl font-bold cursor-pointer w-[50%] "
-            />
-          </div>
-        </div>
-        <div className="py-12">
-          <div className="text-4xl text-center font-bold">
-            Quy trình giặt sấy tiêu chuẩn
-          </div>
-          <div className="mt-10">
-            <Swiper
-              grabCursor={true}
-              slidesPerView={4}
-              navigation={true}
-              spaceBetween={20}
-              pagination={true}
-              modules={[Navigation]}
-            >
-              {listIntructions.map((item) => {
-                return (
-                  <SwiperSlide key={item.id}>
-                    <div className="rounded-4xl border border-gray-300 w-fit p-5">
-                      <Image
-                        src={item.image}
-                        alt={item.title}
-                        width="236"
-                        height="187"
-                        className="mx-auto mb-5 max-w-[236px] h-[187px] object-cover rounded-4xl"
-                      />
-                      <div className="flex items-start gap-2 max-w-[236px] h-[85px]">
-                        <span className="text-xl font-bold bg-main rounded-full aspect-square w-10 h-10 flex items-center justify-center">
-                          {item.id}
-                        </span>
-                        <div className="text-xl font-bold max-h-[85px]">
-                          {item.title}
-                        </div>
-                      </div>
-                      <div>
-                        {item.description.map((desc) => {
-                          return (
-                            <div key={desc} className="flex items-start gap-5">
-                              <Image
-                                src="/ve-chung-toi/checked.svg"
-                                alt="Checked"
-                                width="18"
-                                height="18"
-                              />
-                              <span className="text-sm">{desc}</span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </SwiperSlide>
-                );
-              })}
-            </Swiper>
-          </div>
-        </div>
-        <div className="py-12">
-          <div className="text-4xl text-center font-bold mb-12">
-            Bảng giá dịch vụ giặt hấp
-          </div>
-          <div className="flex flex-wrap gap-5 justify-center items-center">
-            {listPrice.map((item) => {
-              return (
-                <div
-                  key={item.id}
-                  className="w-[30%] rounded-[32px] border-transparent border hover:border-gray-200 py-5 flex justify-center items-center cursor-pointer"
-                >
-                  <div className="w-full max-w-[320px]">
-                    <Image
-                      src={item.image}
-                      alt="image"
-                      width="200"
-                      height="200"
-                      className="w-[200px] h-[200px]"
-                    />
-                    <div className="mt-5 text-center text-xl font-bold">
-                      {item.title}
-                    </div>
-                    <div className="mt-2 text-center">☑️{item.description}</div>
-                    <div className="mt-3 text-center text-lg font-bold text-main">
-                      {item.price}
-                    </div>
-                    <div className="flex justify-center items-center">
-                      <ButtonMessage
-                        category="Giặt hấp"
-                        service={item.title}
-                        className="mt-5 mx-auto bg-main px-9 py-3 rounded-[28px] font-bold cursor-pointer"
-                      />
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+      <ServiceHeroBanner alt="Giặt hấp giặt khô HERAMO" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <ServiceIntroSection
+          title="HERAMO - Giặt hấp giặt khô cao cấp 4.0"
+          category="Giặt hấp"
+          paragraphs={[
+            "HERAMO - Địa chỉ tin cậy cho dịch vụ giặt hấp giặt khô hàng đầu tại TP. Hồ Chí Minh. Với hơn 7 năm kinh nghiệm, 10 chi nhánh và được tin dùng bởi hơn 136.000+ khách hàng, chúng tôi cam kết mang đến cho bạn trải nghiệm khác biệt - hoàn toàn tiện lợi, chất lượng vượt trội và an tâm tuyệt đối.",
+            "Quần áo của bạn sẽ được chăm sóc bằng quy trình giặt khô đúng chuẩn với trang thiết bị máy móc hiện đại, xử lý riêng biệt cho từng chất liệu và sử dụng dung môi giặt khô cao cấp nhập khẩu nhằm đảm bảo quần áo sạch thơm và giữ nguyên form dáng.",
+            "HERAMO tự hào là đơn vị tiên phong ứng dụng công nghệ 4.0 để cách mạng hóa trải nghiệm giặt ủi, vệ sinh truyền thống với hệ thống 10 chi nhánh khắp TP. Hồ Chí Minh.",
+          ]}
+        />
+        <ServiceProcessSection
+          title="Quy trình giặt hấp, giặt khô tiêu chuẩn"
+          steps={listInstructions}
+        />
+        <ServicePriceSection
+          title="Bảng giá dịch vụ giặt hấp"
+          items={listPrice}
+          category="Giặt hấp"
+        />
       </div>
     </div>
   );

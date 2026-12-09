@@ -1,5 +1,7 @@
 import type { MenuProps } from "antd";
 import {
+  CheckCircle2,
+  LayoutDashboard,
   Package,
   ScrollText,
   ShieldUser,
@@ -13,59 +15,69 @@ type MenuItem = Required<MenuProps>["items"][number];
 
 export const SiderAdmin: MenuItem[] = [
   {
-    key: "storeowner",
+    key: "/manage/admin",
+    label: <Link href="/manage/admin">Tổng quan</Link>,
+    icon: <LayoutDashboard className="h-4 w-4" />,
+  },
+  {
+    key: "/manage/admin/storeowner",
     label: <Link href="/manage/admin/storeowner">Cửa hàng trưởng</Link>,
-    icon: <ShieldUser />,
+    icon: <ShieldUser className="h-4 w-4" />,
   },
   {
-    key: "store",
+    key: "/manage/admin/store",
     label: <Link href="/manage/admin/store">Cửa hàng</Link>,
-    icon: <Store />,
+    icon: <Store className="h-4 w-4" />,
   },
   {
-    key: "employee",
+    key: "/manage/admin/employee",
     label: <Link href="/manage/admin/employee">Nhân viên</Link>,
-    icon: <UsersRound />,
+    icon: <UsersRound className="h-4 w-4" />,
   },
   {
-    key: "customer",
+    key: "/manage/admin/customer",
     label: <Link href="/manage/admin/customer">Khách hàng</Link>,
-    icon: <UserRound />,
+    icon: <UserRound className="h-4 w-4" />,
   },
   {
-    key: "package",
+    key: "/manage/admin/order",
     label: <Link href="/manage/admin/order">Đơn hàng</Link>,
-    icon: <Package />,
+    icon: <Package className="h-4 w-4" />,
+  },
+  {
+    key: "/manage/admin/order_done",
+    label: <Link href="/manage/admin/order_done">Đơn hoàn thành</Link>,
+    icon: <CheckCircle2 className="h-4 w-4" />,
   },
 ];
 
 export const SiderStoreOwner: MenuItem[] = [
   {
-    key: "shop",
-    label: <Link href="/manage/storeowner/">Cửa hàng</Link>,
-    icon: <Store />,
+    key: "/manage/storeowner",
+    label: <Link href="/manage/storeowner">Cửa hàng</Link>,
+    icon: <Store className="h-4 w-4" />,
   },
   {
-    key: "employee",
+    key: "/manage/storeowner/employee",
     label: <Link href="/manage/storeowner/employee">Nhân viên</Link>,
-    icon: <UsersRound />,
+    icon: <UsersRound className="h-4 w-4" />,
   },
   {
-    key: "package",
+    key: "/manage/storeowner/order",
     label: <Link href="/manage/storeowner/order">Đơn hàng</Link>,
-    icon: <Package />,
+    icon: <Package className="h-4 w-4" />,
   },
   {
-    key: "categories",
+    key: "/manage/storeowner/categories",
     label: <Link href="/manage/storeowner/categories">Dịch vụ</Link>,
-    icon: <ScrollText />,
+    icon: <ScrollText className="h-4 w-4" />,
   },
 ];
 
 export const SiderEmployee: MenuItem[] = [
   {
-    key: "package",
-    label: <Link href="/manage/employee/order">Đơn hàng</Link>,
-    icon: <Package />,
+    key: "/manage/employee",
+    label: <Link href="/manage/employee">Đơn hàng</Link>,
+    icon: <Package className="h-4 w-4" />,
   },
 ];

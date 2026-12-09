@@ -215,11 +215,15 @@ function ThanhToan() {
               <XCircle className="h-9 w-9" />
             </div>
             <h1 className="text-2xl font-bold text-gray-900">
-              Không thể tải thông tin thanh toán
+              {!isValidOrderId
+                ? "Thiếu hoặc sai mã đơn hàng"
+                : "Không thể tải thông tin thanh toán"}
             </h1>
             <p className="mt-2 text-sm text-gray-500">
-              {errorMessage ||
-                "Đơn hàng không tồn tại hoặc bạn không có quyền truy cập thông tin thanh toán này."}
+              {!isValidOrderId
+                ? "Vui lòng mở trang thanh toán từ danh sách đơn hàng của bạn hoặc đặt dịch vụ mới."
+                : errorMessage ||
+                  "Đơn hàng không tồn tại hoặc bạn không có quyền truy cập thông tin thanh toán này."}
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               {isValidOrderId && (

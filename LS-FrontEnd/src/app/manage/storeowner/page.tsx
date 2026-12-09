@@ -45,25 +45,29 @@ export default function StoreOwnerDashboardPage() {
     {
       key: "2",
       label: "Giờ mở cửa",
-      children: `${shop?.openingHours}`,
+      children: shop?.openingHours || "Chưa cập nhật",
     },
     {
       key: "3",
       label: "Địa chỉ",
-      children: `${shop?.address}`,
+      children: shop?.address || "Chưa cập nhật",
     },
     {
       key: "4",
       label: "Mô tả",
-      children: `${shop?.description}`,
+      children: shop?.description || "Chưa cập nhật",
     },
   ];
 
   return (
-    <Card title="Cửa hàng">
+    <Card title="Cửa hàng của tôi">
       {shop ? (
         <div>
-          <Descriptions title={"Tên cửa hàng: " + shop.name} items={items} />
+          <Descriptions
+            title={"Tên cửa hàng: " + shop.name}
+            items={items}
+            column={{ xs: 1, sm: 1, md: 2, lg: 3 }}
+          />
           <Button
             type="primary"
             className="mt-5"
@@ -71,7 +75,7 @@ export default function StoreOwnerDashboardPage() {
               setOpenModalUpdate(true);
             }}
           >
-            Cập nhập thông tin
+            Cập nhật thông tin
           </Button>
           <EditStore
             openModalUpdate={openModalUpdate}

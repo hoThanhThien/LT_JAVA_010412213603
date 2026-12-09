@@ -15,6 +15,9 @@ import { useRegisterMutation } from "@/queries/useAuth";
 import { RegisterBodyType } from "@/schemaValidations/auth.schema";
 import { toast } from "react-toastify";
 
+import { useAuthStore } from "@/lib/zustand";
+import { ArrowLeft } from "lucide-react";
+
 // Hàm định dạng số điện thoại thành định dạng quốc tế
 const formatPhoneNumber = (phone?: string): string => {
   if (!phone) return "";
@@ -26,7 +29,9 @@ const formatPhoneNumber = (phone?: string): string => {
 export default function Otp(props: {
   dataRegister: RegisterBodyType;
   setOpenAuth: (open: boolean) => void;
+  onBack?: () => void;
 }) {
+  const { setIsAuth } = useAuthStore();
   const [otp, setOtp] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
@@ -259,16 +264,21 @@ export default function Otp(props: {
             ...props.dataRegister,
             idToken,
           });
+          setIsAuth(true);
           props.setOpenAuth(false);
           toast.success(result.payload.message, {
-            position: "top-right",
+            position: "bottom-left",
             autoClose: 3000,
             hideProgressBar: false,
             closeOnClick: false,
           });
         } catch (error: any) {
           console.error("Lỗi khi đăng ký:", error);
-          setError(error?.message || "Không thể đăng ký. Vui lòng thử lại.");
+          setError(
+            error?.payload?.message ||
+              error?.message ||
+              "Không thể đăng ký. Vui lòng thử lại."
+          );
         }
       } catch (error: any) {
         console.error("Lỗi khi xác minh OTP:", error);
@@ -344,16 +354,18 @@ export default function Otp(props: {
             <p className="text-green-500 text-sm">Xác thực thành công!</p>
           )}
         </div>
-        <div className="mt-10">
+        <div className="mt-6 space-y-3">
           <button
-            className="cursor-pointer flex w-full justify-center rounded-md bg-main px-3 py-1.5 text-sm/6 font-semibold text-white shadow-xs hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-main disabled:opacity-50 disabled:cursor-not-allowed"
+            type="button"
+            className="cursor-pointer flex w-full justify-center rounded-lg bg-main px-3 py-2.5 text-sm/6 font-bold text-black shadow-xs hover:bg-hover transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-main disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={verifyOtp}
             disabled={isPending || !otp || otp.length < 6 || !isOtpSent}
           >
             {isPending ? "Đang xác nhận..." : "Xác nhận"}
           </button>
           <button
-            className="mt-5 cursor-pointer flex w-full justify-center rounded-md bg-white px-3 py-1.5 text-sm/6 font-semibold text-black shadow-xs hover:bg-black hover:text-white border border-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:opacity-50 disabled:cursor-not-allowed"
+            type="button"
+            className="cursor-pointer flex w-full justify-center rounded-lg bg-white px-3 py-2 text-sm/6 font-semibold text-black shadow-xs hover:bg-black hover:text-white border border-black transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={handleSendOtp}
             disabled={resendCountdown > 0 || isPending}
           >
@@ -361,10 +373,20 @@ export default function Otp(props: {
               ? `Gửi lại mã sau ${resendCountdown} giây`
               : "Gửi lại mã"}
           </button>
+          {props.onBack && (
+            <button
+              type="button"
+              onClick={props.onBack}
+              className="mx-auto flex cursor-pointer items-center justify-center gap-1.5 pt-1 text-xs font-semibold text-zinc-600 hover:text-black"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Quay lại sửa thông tin
+            </button>
+          )}
         </div>
       </div>
-      {/* Container ẩn cho reCAPTCHA */}
-      <div ref={recaptchaContainerRef} className="recaptcha-wrapper hidden" />
+      {/* Container vô hình cho reCAPTCHA (không dùng display:none để tránh chặn render widget) */}
+      <div ref={recaptchaContainerRef} className="recaptcha-wrapper sr-only" />
     </div>
   );
 }

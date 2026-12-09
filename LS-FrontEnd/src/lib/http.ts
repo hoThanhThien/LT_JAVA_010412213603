@@ -171,7 +171,7 @@ const request = async <Response>(
               currentPath.startsWith("/manage") ||
               currentPath.startsWith("/thanh-toan")
             ) {
-              window.location.assign("/?login=true");
+              window.location.replace("/?login=true");
             }
           }
         }

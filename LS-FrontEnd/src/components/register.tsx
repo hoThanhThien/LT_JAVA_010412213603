@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   RegisterBody,
   RegisterBodyType,
@@ -14,6 +15,7 @@ import { useAuthStore } from "@/lib/zustand";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "react-toastify";
 import { handleErrorApi } from "@/lib/utils";
+import { Eye, EyeOff } from "lucide-react";
 
 export default function Register(props: {
   openAuth: boolean;
@@ -21,6 +23,7 @@ export default function Register(props: {
   setActiveTab: (tab: string) => void;
   setDataRegister: (data: RegisterBodyType) => void;
 }) {
+  const [showPassword, setShowPassword] = useState(false);
   const googleLoginMutation = useGoogleLoginMutation();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -38,9 +41,7 @@ export default function Register(props: {
 
   const onSubmit = async (data: RegisterBodyType) => {
     props.setDataRegister(data);
-    setTimeout(() => {
-      props.setActiveTab("otp");
-    }, 100);
+    props.setActiveTab("otp");
   };
 
   const handleGoogleRegister = async () => {
@@ -61,7 +62,13 @@ export default function Register(props: {
         hideProgressBar: false,
         closeOnClick: false,
       });
-      if (redirect) router.push(redirect);
+      if (
+        redirect &&
+        redirect.startsWith("/") &&
+        !redirect.startsWith("//")
+      ) {
+        router.push(redirect);
+      }
     } catch (error: unknown) {
       const firebaseCode =
         typeof error === "object" && error !== null && "code" in error
@@ -86,16 +93,14 @@ export default function Register(props: {
 
   return (
     <div className="sm:mx-auto sm:w-full sm:max-w-sm">
-      <div className="my-10 text-center text-2xl/9 font-bold tracking-tight text-gray-900">
+      <div className="my-6 text-center text-2xl/9 font-bold tracking-tight text-gray-900">
         Đăng ký tài khoản
       </div>
       <Form {...form}>
         <form
-          className="space-y-3"
+          className="space-y-3.5"
           noValidate
-          onSubmit={form.handleSubmit(onSubmit, (err) => {
-            console.warn(err);
-          })}
+          onSubmit={form.handleSubmit(onSubmit)}
         >
           <FormField
             control={form.control}
@@ -103,13 +108,19 @@ export default function Register(props: {
             render={({ field }) => (
               <FormItem>
                 <div>
-                  <label className="block text-sm/6 font-medium text-gray-900">
+                  <label
+                    htmlFor="register-username"
+                    className="block text-sm/6 font-medium text-gray-900"
+                  >
                     Họ và tên
                   </label>
-                  <div className="mt-2">
+                  <div className="mt-1.5">
                     <input
+                      id="register-username"
                       type="text"
-                      className="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 focus:outline-2 focus:-outline-offset-2 focus:outline-main sm:text-sm/6"
+                      placeholder="Nguyễn Văn A"
+                      autoComplete="name"
+                      className="block w-full rounded-lg bg-white px-3 py-2 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-main sm:text-sm/6"
                       {...field}
                     />
                   </div>
@@ -125,13 +136,19 @@ export default function Register(props: {
             render={({ field }) => (
               <FormItem>
                 <div>
-                  <label className="block text-sm/6 font-medium text-gray-900">
+                  <label
+                    htmlFor="register-phone"
+                    className="block text-sm/6 font-medium text-gray-900"
+                  >
                     Số điện thoại
                   </label>
-                  <div className="mt-2">
+                  <div className="mt-1.5">
                     <input
+                      id="register-phone"
                       type="tel"
-                      className="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 focus:outline-2 focus:-outline-offset-2 focus:outline-main sm:text-sm/6"
+                      placeholder="0901234567"
+                      autoComplete="tel"
+                      className="block w-full rounded-lg bg-white px-3 py-2 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-main sm:text-sm/6"
                       {...field}
                     />
                   </div>
@@ -147,15 +164,33 @@ export default function Register(props: {
             render={({ field }) => (
               <FormItem>
                 <div>
-                  <label className="block text-sm/6 font-medium text-gray-900">
+                  <label
+                    htmlFor="register-password"
+                    className="block text-sm/6 font-medium text-gray-900"
+                  >
                     Mật khẩu
                   </label>
-                  <div className="mt-2">
+                  <div className="relative mt-1.5">
                     <input
-                      type="password"
-                      className="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 focus:outline-2 focus:-outline-offset-2 focus:outline-main sm:text-sm/6"
+                      id="register-password"
+                      type={showPassword ? "text" : "password"}
+                      placeholder="Từ 8 ký tự, gồm chữ, số và ký tự đặc biệt"
+                      autoComplete="new-password"
+                      className="block w-full rounded-lg bg-white py-2 pr-10 pl-3 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-main sm:text-sm/6"
                       {...field}
                     />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-zinc-400 hover:text-zinc-600"
+                      aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                    >
+                      {showPassword ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
+                    </button>
                   </div>
                   <FormMessage />
                 </div>
@@ -163,9 +198,12 @@ export default function Register(props: {
             )}
           />
 
-          <div>
-            <button className="cursor-pointer flex w-full justify-center rounded-md bg-main px-3 py-1.5 text-sm/6 font-semibold text-white shadow-xs hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
-              Đăng ký
+          <div className="pt-1">
+            <button
+              type="submit"
+              className="cursor-pointer flex w-full justify-center rounded-lg bg-main px-3 py-2.5 text-sm/6 font-bold text-black shadow-xs hover:bg-hover transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-main"
+            >
+              Tiếp tục xác thực OTP
             </button>
           </div>
         </form>
@@ -179,7 +217,7 @@ export default function Register(props: {
         type="button"
         disabled={googleLoginMutation.isPending}
         onClick={handleGoogleRegister}
-        className="cursor-pointer flex w-full items-center justify-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm/6 font-semibold text-gray-700 shadow-xs hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="cursor-pointer flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm/6 font-semibold text-gray-700 shadow-xs hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
           <path
@@ -203,16 +241,17 @@ export default function Register(props: {
           ? "Đang xử lý..."
           : "Đăng ký bằng Google"}
       </button>
-      <p className="mt-10 text-center text-sm/6 text-gray-500">
+      <p className="mt-6 text-center text-sm/6 text-gray-500">
         Đã có tài khoản?{" "}
-        <span
-          className="font-semibold text-main hover:text-hover cursor-pointer"
+        <button
+          type="button"
+          className="font-semibold text-amber-700 hover:text-amber-800 cursor-pointer"
           onClick={() => {
             props.setActiveTab("login");
           }}
         >
           Đăng nhập
-        </span>
+        </button>
       </p>
     </div>
   );

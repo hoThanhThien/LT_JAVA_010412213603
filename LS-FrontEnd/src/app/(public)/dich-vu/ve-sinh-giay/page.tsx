@@ -1,12 +1,13 @@
 "use client";
 
-import Image from "next/image";
-import { Swiper, SwiperSlide } from "swiper/react";
-import "swiper/swiper-bundle.css";
-import { Navigation } from "swiper/modules";
-import ButtonMessage from "@/components/ui/buttonMessage";
+import {
+  ServiceHeroBanner,
+  ServiceIntroSection,
+  ServicePriceSection,
+  ServiceProcessSection,
+} from "@/components/service-detail-sections";
 
-const listIntructions = [
+const listInstructions = [
   {
     id: 1,
     title: "Phân Loại, Gắn Tag, Kiểm Tra",
@@ -63,7 +64,7 @@ const listPrice = [
     title: "Vệ sinh giày toàn diện",
     description:
       "100% vệ sinh thủ công bằng dung dịch cao cấp nhập khẩu (Jason Markk, Crep Protect).",
-    price: "139.000/đôi",
+    price: "139.000đ/đôi",
     image: "/dich-vu/ve-sinh-giay/p1.jpg",
   },
   {
@@ -131,151 +132,26 @@ const listPrice = [
 export default function VeSinhGiay() {
   return (
     <div>
-      <Image
-        src="/dich-vu/giat-say/bg.png"
-        alt="Background"
-        width="1200"
-        height="400"
-        className="w-full h-[400px] object-cover"
-      />
-      <div className="max-w-7xl mx-auto px-4">
-        <div className="flex gap-20 justify-center items-center py-12 px-24">
-          <Image
-            src="/dich-vu/banner.jpg"
-            alt="Banner"
-            width="400"
-            height="400"
-          />
-          <div className="w-[60%]">
-            <div className="text-4xl font-bold">
-              HERAMO - Vệ sinh giày giặt giày cao cấp 4.0
-            </div>
-            <div className="flex flex-col gap-4 text-base font-medium my-5">
-              <div>
-                HERAMO - Thương hiệu tiên phong & dẫn đầu trong ngành vệ sinh
-                giày, chăm sóc, spa phục hồi & sửa chữa giày tại TP. Hồ Chí
-                Minh. Với hơn 7 năm kinh nghiệm, 10 chi nhánh và được tin dùng
-                bởi hơn 136.000+ khách hàng, chúng tôi cam kết cam kết mang đến
-                cho bạn trải nghiệm khác biệt - tiện lợi, chất lượng và tuyệt
-                đối an tâm.
-              </div>
-              <div>
-                HERAMO cung cấp đầy đủ các dịch vụ từ vệ sinh, chăm sóc, giặt
-                hấp giày đến sơn đế, tẩy ố, xịt nano chống thấm, dán sole, dán
-                keo, may đế. Mỗi đôi giày đều được chăm sóc thủ công 100% bởi
-                đội ngũ kỹ thuật viên chuyên nghiệp cùng quy trình xử lý riêng
-                biệt và sử dụng dung dịch vệ sinh cao cấp. Nhằm đảm bảo giày
-                sạch hoàn toàn và không gây ảnh hưởng đến chất liệu, màu sắc,
-                form dáng. Đồng thời, công nghệ Barcode độc quyền được tích hợp
-                trên từng đôi giày, giúp theo dõi chính xác từng bước trong quy
-                trình xử lý.
-              </div>
-              <div>
-                Đặt dịch vụ ngay trên các kênh online hoặc tại hệ thống 10 cửa
-                hàng của chúng tôi, theo dõi đơn hàng mọi lúc mọi nơi tiện lợi
-                với mobile app của HERAMO. Hãy trải nghiệm để thấy sự khác biệt
-                ngay!
-              </div>
-            </div>
-            <ButtonMessage
-              category="Vệ sinh giày"
-              className="bg-black text-white hover:bg-transparent hover:text-black border border-black px-9 py-3 rounded-4xl font-bold cursor-pointer w-[50%] "
-            />
-          </div>
-        </div>
-        <div className="py-12">
-          <div className="text-4xl text-center font-bold">
-            Quy trình giặt sấy tiêu chuẩn
-          </div>
-          <div className="mt-10">
-            <Swiper
-              grabCursor={true}
-              slidesPerView={4}
-              navigation={true}
-              spaceBetween={20}
-              pagination={true}
-              modules={[Navigation]}
-            >
-              {listIntructions.map((item) => {
-                return (
-                  <SwiperSlide key={item.id}>
-                    <div className="rounded-4xl border border-gray-300 w-fit p-5">
-                      <Image
-                        src={item.image}
-                        alt={item.title}
-                        width="236"
-                        height="187"
-                        className="mx-auto mb-5 max-w-[236px] h-[187px] object-cover rounded-4xl"
-                      />
-                      <div className="flex items-start gap-2 max-w-[236px] h-[85px]">
-                        <span className="text-xl font-bold bg-main rounded-full aspect-square w-10 h-10 flex items-center justify-center">
-                          {item.id}
-                        </span>
-                        <div className="text-xl font-bold max-h-[85px]">
-                          {item.title}
-                        </div>
-                      </div>
-                      <div>
-                        {item.description.map((desc) => {
-                          return (
-                            <div key={desc} className="flex items-start gap-5">
-                              <Image
-                                src="/ve-chung-toi/checked.svg"
-                                alt="Checked"
-                                width="18"
-                                height="18"
-                              />
-                              <span className="text-sm">{desc}</span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </SwiperSlide>
-                );
-              })}
-            </Swiper>
-          </div>
-        </div>
-        <div className="py-12">
-          <div className="text-4xl text-center font-bold mb-12">
-            Bảng giá dịch vụ vệ sinh giày
-          </div>
-          <div className="flex flex-wrap gap-5 justify-center items-center">
-            {listPrice.map((item) => {
-              return (
-                <div
-                  key={item.id}
-                  className="w-[30%] rounded-[32px] border-transparent border hover:border-gray-200 py-5 flex justify-center items-center cursor-pointer"
-                >
-                  <div className="w-full max-w-[320px]">
-                    <Image
-                      src={item.image}
-                      alt="image"
-                      width="260"
-                      height="200"
-                      className="w-[260px] h-[200px]"
-                    />
-                    <div className="mt-5 text-center text-xl font-bold">
-                      {item.title}
-                    </div>
-                    <div className="mt-2 text-center">☑️{item.description}</div>
-                    <div className="mt-3 text-center text-lg font-bold text-main">
-                      {item.price}
-                    </div>
-                    <div className="flex justify-center items-center">
-                      <ButtonMessage
-                        category="Vệ sinh giày"
-                        service={item.title}
-                        className="mt-5 mx-auto bg-main px-9 py-3 rounded-[28px] font-bold cursor-pointer"
-                      />
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+      <ServiceHeroBanner alt="Vệ sinh giày HERAMO" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <ServiceIntroSection
+          title="HERAMO - Vệ sinh giày, chăm sóc giày cao cấp 4.0"
+          category="Vệ sinh giày"
+          paragraphs={[
+            "HERAMO - Thương hiệu tiên phong & dẫn đầu trong ngành vệ sinh giày, chăm sóc, spa phục hồi & sửa chữa giày tại TP. Hồ Chí Minh với hơn 7 năm kinh nghiệm, 10 chi nhánh và được tin dùng bởi hơn 136.000+ khách hàng.",
+            "Mỗi đôi giày đều được chăm sóc thủ công 100% bởi đội ngũ kỹ thuật viên chuyên nghiệp cùng quy trình xử lý riêng biệt và dung dịch vệ sinh cao cấp, đảm bảo sạch hoàn toàn và không gây ảnh hưởng đến chất liệu, màu sắc, form dáng.",
+            "Đặt dịch vụ ngay trên các kênh online hoặc tại hệ thống 10 cửa hàng của HERAMO và theo dõi tiến độ từng bước một cách minh bạch.",
+          ]}
+        />
+        <ServiceProcessSection
+          title="Quy trình vệ sinh giày tiêu chuẩn"
+          steps={listInstructions}
+        />
+        <ServicePriceSection
+          title="Bảng giá dịch vụ vệ sinh giày"
+          items={listPrice}
+          category="Vệ sinh giày"
+        />
       </div>
     </div>
   );

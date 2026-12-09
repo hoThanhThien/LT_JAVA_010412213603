@@ -8,33 +8,31 @@ import ButtonMessage from "./ui/buttonMessage";
 
 export default function Communication() {
   return (
-    <div className="py-12 max-w-7xl mx-auto px-4">
-      <div className="text-4xl text-center font-bold">
+    <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="text-3xl sm:text-4xl text-center font-bold">
         Truyền thông nói gì về chúng tôi
       </div>
       <YouTubeVideos />
-      <div className="relative mt-5">
+      <div className="relative mt-8 flex justify-center">
         <Link
           target="_blank"
-          href={
-            "https://cafebiz.vn/heramo-ung-dung-giat-ui-ve-sinh-40-dat-top-3-startup-wheel-2021-20211115122448562.chn"
-          }
+          rel="noopener noreferrer"
+          href="https://cafebiz.vn/heramo-ung-dung-giat-ui-ve-sinh-40-dat-top-3-startup-wheel-2021-20211115122448562.chn"
+          className="relative block w-full max-w-md group"
         >
           <Image
-            src={"/home/top3-startup.png"}
-            alt="top3"
-            width="0"
-            height="0"
-            sizes="100vw"
-            className="w-[40%] h-[290px] mx-auto"
+            src="/home/top3-startup.png"
+            alt="HERAMO Top 3 Startup Wheel 2021"
+            width={480}
+            height={320}
+            className="w-full h-auto max-h-[290px] object-contain mx-auto transition-transform group-hover:scale-[1.02]"
           />
           <Image
-            src={"/home/top3-startup-text.png"}
-            alt="top3-text"
-            width="311"
-            height="23"
-            sizes="100vw"
-            className="absolute left-0 right-0 bottom-8 mx-auto max-w-[90%]"
+            src="/home/top3-startup-text.png"
+            alt="Top 3 Startup Wheel 2021"
+            width={311}
+            height={23}
+            className="mx-auto mt-2 max-w-[85%] h-auto"
           />
         </Link>
       </div>
@@ -42,7 +40,7 @@ export default function Communication() {
         <News />
       </div>
       <div className="flex justify-center items-center mt-10">
-        <ButtonMessage className="bg-black text-white px-9 py-3 rounded-4xl font-bold cursor-pointer w-[30%] " />
+        <ButtonMessage className="bg-black hover:bg-zinc-800 text-white px-9 py-3 rounded-4xl font-bold cursor-pointer w-full sm:w-auto sm:min-w-[260px] transition-colors" />
       </div>
     </div>
   );

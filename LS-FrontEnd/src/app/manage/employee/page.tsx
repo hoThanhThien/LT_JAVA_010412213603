@@ -93,8 +93,8 @@ export default function EmployeeOrder() {
       dataIndex: "orderStatus",
       align: "center",
       render: (_, entity) => (
-        <Tag color={entity.orderStatus === "DONE" ? "green" : "yellow"}>
-          {entity.orderStatus}
+        <Tag color={entity.orderStatus === "DONE" ? "green" : "gold"}>
+          {entity.orderStatus === "DONE" ? "Hoàn thành" : "Đang xử lý"}
         </Tag>
       ),
     },
@@ -164,6 +164,7 @@ export default function EmployeeOrder() {
         actionRef={actionRef}
         cardBordered
         search={false}
+        scroll={{ x: "max-content" }}
         request={async (params) => {
           return await fetchData(params.current ?? 1, params.pageSize ?? 10);
         }}
@@ -174,7 +175,7 @@ export default function EmployeeOrder() {
 
           showTotal: (total, range) => (
             <div>
-              {range[0]}-{range[1]} trên {total} rows
+              {range[0]}-{range[1]} trên {total} dòng
             </div>
           ),
         }}

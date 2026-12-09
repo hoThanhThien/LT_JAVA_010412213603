@@ -3,11 +3,10 @@
 import { useEffect, useState } from "react";
 import { Button, Divider, Form, Input, Modal, Space } from "antd";
 import type { FormProps } from "antd";
-import { useUpdateEmployeeByStoreOwnerMutation } from "@/queries/useEmployee";
 import { toast } from "react-toastify";
-import employeeApiRequests from "@/apiRequests/employee";
 import { StoreOwnerType } from "@/schemaValidations/storeowner.schema";
 import storeOwnerApiRequests from "@/apiRequests/storeowner";
+import { handleErrorApi } from "@/lib/utils";
 
 export const EditStoreOwnerByAdmin = (props: {
   openModalUpdate: boolean;
@@ -24,9 +23,6 @@ export const EditStoreOwnerByAdmin = (props: {
     dataUpdate,
   } = props;
   const [isSubmit, setIsSubmit] = useState<boolean>(false);
-  const [isDelete, setIsDelete] = useState<boolean>(false);
-
-  const updateMutation = useUpdateEmployeeByStoreOwnerMutation();
 
   // https://ant.design/components/form#components-form-demo-control-hooks
   const [form] = Form.useForm();
@@ -60,7 +56,7 @@ export const EditStoreOwnerByAdmin = (props: {
       refreshTable();
     } catch (error) {
       setIsSubmit(false);
-      console.log(error);
+      handleErrorApi({ error });
     }
   };
 

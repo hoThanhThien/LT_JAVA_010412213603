@@ -49,60 +49,69 @@ const listStaffComment = [
   },
 ];
 
-export default function FounderComment() {
+export default function StaffComment() {
   const [swiper, setSwiper] = useState<SwiperCore | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   return (
-    <>
-      <div className="text-5xl font-bold mt-20 mb-10">
-        Chia sẻ từ chuyên gia nhượng quyền
+    <div className="min-w-0">
+      <div className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-8 leading-tight">
+        Chia sẻ từ nhân viên <span className="text-main">HERAMO</span>
       </div>
       <Swiper
         grabCursor={true}
-        onSlideChange={(swiper) => setActiveIndex(swiper.realIndex)}
+        onSlideChange={(s) => setActiveIndex(s.realIndex)}
         onSwiper={setSwiper}
       >
         {listStaffComment.map((item) => {
           return (
             <SwiperSlide key={item.id}>
-              <div className="flex gap-5 text-xl">
+              <div className="flex items-start gap-4 text-base sm:text-lg lg:text-xl">
+                <Image
+                  src="/quote.svg"
+                  alt="quote"
+                  width={48}
+                  height={48}
+                  className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 mt-1"
+                />
                 <div>
-                  <Image
-                    src="/quote.svg"
-                    alt="quote"
-                    width={350}
-                    height={350}
-                  />
-                </div>
-                <div className="mt-5">
-                  <div>{item.comment}</div>
-                  <div className="font-bold mt-5">{item.name}</div>
-                  <div className="mt-2">{item.position}</div>
+                  <div className="leading-relaxed text-gray-700">
+                    {item.comment}
+                  </div>
+                  <div className="font-bold mt-5 text-gray-900">{item.name}</div>
+                  <div className="mt-1 text-sm sm:text-base text-gray-500">
+                    {item.position}
+                  </div>
                 </div>
               </div>
             </SwiperSlide>
           );
         })}
       </Swiper>
-      <div className="flex gap-10 mt-10">
+      <div className="flex flex-wrap gap-3 sm:gap-5 mt-8">
         {listStaffComment.map((item) => {
           return (
-            <Image
+            <button
               key={item.id}
-              src={item.image}
-              alt={item.name}
-              width="80"
-              height="80"
-              className={`w-[80px] h-[80px] rounded-full transition-opacity ${
-                activeIndex !== item.id ? "opacity-40" : "opacity-100"
+              type="button"
+              aria-label={`Xem chia sẻ của ${item.name}`}
+              onClick={() => swiper?.slideTo(item.id)}
+              className={`cursor-pointer rounded-full transition-all ${
+                activeIndex === item.id
+                  ? "opacity-100 ring-2 ring-main ring-offset-2"
+                  : "opacity-45 hover:opacity-75"
               }`}
-              onClick={() => {
-                swiper?.slideTo(item.id);
-              }}
-            />
+            >
+              <Image
+                src={item.image}
+                alt={item.name}
+                width={64}
+                height={64}
+                className="w-12 h-12 sm:w-16 sm:h-16 rounded-full object-cover"
+              />
+            </button>
           );
         })}
       </div>
-    </>
+    </div>
   );
 }

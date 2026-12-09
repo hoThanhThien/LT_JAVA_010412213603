@@ -1,12 +1,13 @@
 "use client";
 
-import Image from "next/image";
-import { Swiper, SwiperSlide } from "swiper/react";
-import "swiper/swiper-bundle.css";
-import { Navigation } from "swiper/modules";
-import ButtonMessage from "@/components/ui/buttonMessage";
+import {
+  ServiceHeroBanner,
+  ServiceIntroSection,
+  ServicePriceSection,
+  ServiceProcessSection,
+} from "@/components/service-detail-sections";
 
-const listIntructions = [
+const listInstructions = [
   {
     id: 1,
     title: "Khảo Sát, Kiểm Tra, Báo Giá Chi Tiết",
@@ -21,7 +22,6 @@ const listIntructions = [
     id: 2,
     title: "Vệ Sinh Lá Nhôm Của Giàn Lạnh",
     description: [
-      "Vệ Sinh Lá Nhôm Của Giàn Lạnh",
       "Bọc giàn lạnh bằng túi trùm chống văng nước",
       "Vệ sinh phần lá nhôm của giàn lạnh bằng vòi xịt cao áp (không để nước bắn vào phần bo mạch)",
     ],
@@ -78,7 +78,7 @@ const listPrice = [
     id: 3,
     title: "Máy lạnh âm trần",
     description:
-      "Vệ sinh máy lạnh treo tường với dụng cụ, thiết bị chuyên dụng. Luôn tặng kèm voucher giá trị lên đến 80,000đ áp dụng tất cả dịch vụ (cho lần tiếp theo)",
+      "Vệ sinh máy lạnh âm trần với dụng cụ, thiết bị chuyên dụng. Luôn tặng kèm voucher giá trị lên đến 80,000đ áp dụng tất cả dịch vụ (cho lần tiếp theo)",
     price: "650,000đ",
     image: "/dich-vu/ve-sinh-may-lanh/p3.png",
   },
@@ -111,107 +111,25 @@ const listPrice = [
 export default function VeSinhMayLanh() {
   return (
     <div>
-      <Image
-        src="/dich-vu/giat-say/bg.png"
-        alt="Background"
-        width="1200"
-        height="400"
-        className="w-full h-[400px] object-cover"
-      />
-      <div className="max-w-7xl mx-auto px-4">
-        <div className="py-12">
-          <div className="text-4xl text-center font-bold">
-            Quy trình dịch vụ vệ sinh máy lạnh
-          </div>
-          <div className="mt-10">
-            <Swiper
-              grabCursor={true}
-              slidesPerView={4}
-              navigation={true}
-              spaceBetween={20}
-              pagination={true}
-              modules={[Navigation]}
-            >
-              {listIntructions.map((item) => {
-                return (
-                  <SwiperSlide key={item.id}>
-                    <div className="rounded-4xl border border-gray-300 w-fit p-5">
-                      <Image
-                        src={item.image}
-                        alt={item.title}
-                        width="236"
-                        height="187"
-                        className="mx-auto mb-5 max-w-[236px] h-[187px] object-cover rounded-4xl"
-                      />
-                      <div className="flex items-start gap-2 max-w-[236px] h-[85px]">
-                        <span className="text-xl font-bold bg-main rounded-full aspect-square w-10 h-10 flex items-center justify-center">
-                          {item.id}
-                        </span>
-                        <div className="text-xl font-bold max-h-[85px]">
-                          {item.title}
-                        </div>
-                      </div>
-                      <div>
-                        {item.description.map((desc) => {
-                          return (
-                            <div key={desc} className="flex items-start gap-5">
-                              <Image
-                                src="/ve-chung-toi/checked.svg"
-                                alt="Checked"
-                                width="18"
-                                height="18"
-                              />
-                              <span className="text-sm">{desc}</span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </SwiperSlide>
-                );
-              })}
-            </Swiper>
-          </div>
-        </div>
-        <div className="py-12">
-          <div className="text-4xl text-center font-bold mb-12">
-            Bảng giá dịch vụ vệ sinh máy lạnh
-          </div>
-          <div className="flex flex-wrap gap-5 justify-center items-center">
-            {listPrice.map((item) => {
-              return (
-                <div
-                  key={item.id}
-                  className="w-[30%] rounded-[32px] border-transparent border hover:border-gray-200 py-5 flex justify-center items-center cursor-pointer"
-                >
-                  <div className="w-full max-w-[320px]">
-                    <Image
-                      src={item.image}
-                      alt="image"
-                      width="200"
-                      height="200"
-                      className="w-[200px] h-[200px]"
-                    />
-                    <div className="mt-5 text-center text-xl font-bold">
-                      {item.title}
-                    </div>
-                    <div className="mt-2 text-center">☑️{item.description}</div>
-                    <div className="mt-3 text-center text-lg font-bold text-main">
-                      {item.price}
-                    </div>
-                    <div className="flex justify-center items-center">
-                      <ButtonMessage
-                        category="Vệ sinh máy lạnh"
-                        service={item.title}
-                        className="mt-5 mx-auto bg-main px-9 py-3 rounded-[28px] font-bold cursor-pointer"
-                      />
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+      <ServiceHeroBanner alt="Vệ sinh máy lạnh HERAMO" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <ServiceIntroSection
+          title="HERAMO - Vệ sinh máy lạnh chuyên nghiệp tại nhà 4.0"
+          category="Vệ sinh máy lạnh"
+          paragraphs={[
+            "Dịch vụ vệ sinh, bảo dưỡng máy lạnh và bơm ga tại nhà của HERAMO giúp cải thiện chất lượng không khí, tăng tuổi thọ thiết bị và tiết kiệm điện năng cho gia đình và văn phòng.",
+            "Quy trình 5 bước chuyên nghiệp với nhân viên Kiểm soát Chất lượng giám sát trực tiếp, sử dụng đồng hồ đo ga chuyên dụng và báo giá minh bạch trước khi thi công.",
+          ]}
+        />
+        <ServiceProcessSection
+          title="Quy trình dịch vụ vệ sinh máy lạnh"
+          steps={listInstructions}
+        />
+        <ServicePriceSection
+          title="Bảng giá dịch vụ vệ sinh máy lạnh"
+          items={listPrice}
+          category="Vệ sinh máy lạnh"
+        />
       </div>
     </div>
   );

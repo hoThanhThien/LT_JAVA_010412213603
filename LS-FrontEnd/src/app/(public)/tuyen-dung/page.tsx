@@ -1,54 +1,60 @@
 import Image from "next/image";
 import StaffComment from "@/components/staff-comment";
 import Communication from "@/components/communication";
-import Link from "next/link";
+import JobListings from "./job-listings";
+
 export default function TuyenDung() {
   return (
-    <main className="relative">
-      <div className="bg-[url('/home/bg-1.png')] bg-repeat-round h-[460px] flex justify-center items-center gap-20 px-4">
-        <div>
-          <Image
-            src="/tuyen-dung/banner1.png"
-            alt="banner"
-            width="745"
-            height="300"
-          />
-        </div>
-        <div className="w-[20%] flex flex-col gap-5">
-          <div>
-            Hãy cùng HERAMO tạo ra những trải nghiệm tuyệt vời cho khách hàng và
-            làm họ hạnh phúc!
+    <div className="relative overflow-x-clip">
+      <section className="bg-[url('/home/bg-1.png')] bg-no-repeat bg-cover bg-top py-10 sm:py-14 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto flex flex-col lg:flex-row justify-center items-center gap-8 lg:gap-16">
+          <div className="w-full max-w-2xl">
+            <Image
+              src="/tuyen-dung/banner1.png"
+              alt="Tuyển dụng HERAMO"
+              width={745}
+              height={300}
+              className="w-full h-auto"
+            />
           </div>
-          <div className="flex items-center gap-2">
-            <div className="px-[11px] py-1 inline-block rounded-[5px] text-2xl font-bold bg-white">
-              4
+          <div className="w-full max-w-sm lg:w-[28%] flex flex-col gap-5">
+            <div className="text-base sm:text-lg text-zinc-900 leading-relaxed">
+              Hãy cùng HERAMO tạo ra những trải nghiệm tuyệt vời cho khách hàng
+              và làm họ hạnh phúc!
             </div>
-            <div className="text-xl font-bold">Việc làm đang chờ bạn</div>
+            <div className="flex items-center gap-3">
+              <div className="px-3 py-1 inline-block rounded-[5px] text-2xl font-bold bg-white shadow-xs">
+                4
+              </div>
+              <div className="text-lg sm:text-xl font-bold">
+                Việc làm đang chờ bạn
+              </div>
+            </div>
+            <a
+              href="#cac-vi-tri-tuyen-dung"
+              className="inline-flex items-center justify-center bg-black hover:bg-zinc-800 text-white px-9 py-3 rounded-4xl font-bold cursor-pointer w-full transition-colors"
+            >
+              XEM NGAY
+            </a>
           </div>
-          <button className="bg-black text-white px-9 py-3 rounded-4xl font-bold cursor-pointer w-full">
-            XEM NGAY
-          </button>
         </div>
-      </div>
-      <div className="max-w-7xl mx-auto px-24 py-12">
-        <div className="grid lg:grid-cols-4 gap-10">
-          <div className="lg:col-span-1 lg:col-start-1 text-[28px] font-bold">
+      </section>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 lg:gap-10">
+          <div className="lg:col-span-1 text-2xl sm:text-[28px] font-bold">
             Chúng tôi là ai?
           </div>
-          <div className="lg:col-span-3 lg:col-start-2 text-gray-600 flex flex-col gap-5">
+          <div className="lg:col-span-3 text-gray-600 flex flex-col gap-4 leading-relaxed">
             <div>
               HERAMO - Startup tiên phong tại Việt Nam trong việc ứng dụng công
               nghệ 4.0 để cách mạng hóa trải nghiệm giặt ủi & vệ sinh chỉ với
               một chạm cho hàng triệu người.
             </div>
             <div>
-              HERAMO - Startup tiên phong tại Việt Nam trong việc ứng dụng công
-              nghệ 4.0 để cách mạng hóa trải nghiệm giặt ủi & vệ sinh chỉ với
-              một chạm cho hàng triệu người. Thành lập cuối năm 2017 từ 2 nhà
-              sáng lập, sau hơn 4 năm hoạt động, tập thể HERAMO đã có hơn 70
-              thành viên - được chuyên môn hóa thành các phòng ban riêng biệt
-              đảm nhiệm các vai trò khác nhau trong hành trình mang lại trải
-              nghiệm vượt trội đến với khách hàng.
+              Thành lập cuối năm 2017 từ 2 nhà sáng lập, tập thể HERAMO đã phát
+              triển với hơn 70 thành viên - được chuyên môn hóa thành các phòng
+              ban riêng biệt đảm nhiệm các vai trò khác nhau trong hành trình
+              mang lại trải nghiệm vượt trội đến với khách hàng.
             </div>
             <div>
               HERAMO tự hào khi được vinh danh TOP 3 cuộc thi Startup Wheel 2021
@@ -58,11 +64,11 @@ export default function TuyenDung() {
             </div>
           </div>
         </div>
-        <div className="grid lg:grid-cols-4 gap-10 my-24">
-          <div className="lg:col-span-1 lg:col-start-1 text-[28px] font-bold">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 lg:gap-10 my-14 sm:my-20">
+          <div className="lg:col-span-1 text-2xl sm:text-[28px] font-bold">
             Sứ mệnh của <span className="text-main">HERAMO</span>
           </div>
-          <div className="lg:col-span-3 lg:col-start-2 text-gray-600 flex flex-col gap-5">
+          <div className="lg:col-span-3 text-gray-600 flex flex-col gap-4 leading-relaxed">
             <div>
               HERAMO là viết tắt của HERA-MOTHER: Hera là Nữ thần Hy Lạp về Hôn
               nhân, Mẹ và Gia đình. Chúng tôi muốn mang lại hạnh phúc cho hàng
@@ -83,51 +89,51 @@ export default function TuyenDung() {
             </div>
           </div>
         </div>
-        <div className="grid lg:grid-cols-4 gap-10">
-          <div className="lg:col-span-1 lg:col-start-1 text-[28px] font-bold">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 lg:gap-10">
+          <div className="lg:col-span-1 text-2xl sm:text-[28px] font-bold">
             Văn hóa công ty
           </div>
-          <div className="lg:col-span-3 lg:col-start-2 text-gray-600 flex flex-col gap-5">
+          <div className="lg:col-span-3 text-gray-600 flex flex-col gap-4 leading-relaxed">
             <div>
               Ở HERAMO, tập thể nhân viên luôn đặt trải nghiệm khách hàng làm
               trung tâm của mọi quyết định & không ngừng nỗ lực phụng sự theo 6
               giá trị cốt lõi:
             </div>
-            <div className="flex flex-col gap-5">
+            <div className="flex flex-col gap-3">
               <div>
-                <span className="text-lg text-gray-600 font-medium">
+                <span className="text-base sm:text-lg text-gray-800 font-semibold">
                   H - HONEST (TRUNG THỰC):
                 </span>{" "}
                 Làm đúng những gì đã cam kết với khách hàng
               </div>
               <div>
-                <span className="text-lg text-gray-600 font-medium">
+                <span className="text-base sm:text-lg text-gray-800 font-semibold">
                   E - EXCELLENT (XUẤT SẮC):
                 </span>{" "}
                 Chỉ chấp nhận chất lượng công việc mang đến dịch vụ xuất sắc
               </div>
               <div>
-                <span className="text-lg text-gray-600 font-medium">
+                <span className="text-base sm:text-lg text-gray-800 font-semibold">
                   R - RESULT-ORIENTED (HƯỚNG ĐẾN KẾT QUẢ):
                 </span>{" "}
                 Sự hài lòng của khách hàng là thứ duy nhất đo lường thành quả
                 công việc
               </div>
               <div>
-                <span className="text-lg text-gray-600 font-medium">
+                <span className="text-base sm:text-lg text-gray-800 font-semibold">
                   A - ACCOUNTABLE (TRÁCH NHIỆM):
                 </span>{" "}
                 Chịu trách nhiệm cho mọi hành động và dịch vụ mang đến khách
                 hàng
               </div>
               <div>
-                <span className="text-lg text-gray-600 font-medium">
+                <span className="text-base sm:text-lg text-gray-800 font-semibold">
                   M - MOTIVATED (ĐỘNG LỰC):
                 </span>{" "}
                 Phục vụ khách hàng với nhiệt huyết, động lực cao nhất
               </div>
               <div>
-                <span className="text-lg text-gray-600 font-medium">
+                <span className="text-base sm:text-lg text-gray-800 font-semibold">
                   O - OPEN (CỞI MỞ):
                 </span>{" "}
                 Sẵn sàng lắng nghe mọi ý kiến phản hồi với tinh thần cầu thị và
@@ -136,119 +142,69 @@ export default function TuyenDung() {
             </div>
           </div>
         </div>
-        <div className="flex justify-around mt-24">
-          <div>
-            <Image
-              src="/tuyen-dung/about-us-1.jpg"
-              alt="Why us"
-              width="343"
-              height="217"
-              className="rounded-[20px] max-w-[343px]"
-            />
-          </div>
-          <div>
-            <Image
-              src="/tuyen-dung/teampic-1.jpg"
-              alt="Why us"
-              width="343"
-              height="217"
-              className="rounded-[20px] max-w-[343px]"
-            />
-          </div>
-          <div>
-            <Image
-              src="/tuyen-dung/teampic-3.jpg"
-              alt="Why us"
-              width="343"
-              height="217"
-              className="rounded-[20px] max-w-[343px]"
-            />
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-14 sm:mt-20">
+          <Image
+            src="/tuyen-dung/about-us-1.jpg"
+            alt="Đội ngũ HERAMO 1"
+            width={343}
+            height={217}
+            className="rounded-[20px] w-full h-[220px] object-cover shadow-sm"
+          />
+          <Image
+            src="/tuyen-dung/teampic-1.jpg"
+            alt="Đội ngũ HERAMO 2"
+            width={343}
+            height={217}
+            className="rounded-[20px] w-full h-[220px] object-cover shadow-sm"
+          />
+          <Image
+            src="/tuyen-dung/teampic-3.jpg"
+            alt="Đội ngũ HERAMO 3"
+            width={343}
+            height={217}
+            className="rounded-[20px] w-full h-[220px] object-cover shadow-sm"
+          />
         </div>
-        <div className="grid lg:grid-cols-2 max-w-7xl mx-auto">
-          <div className="lg:col-span-1 lg:col-start-1">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 max-w-7xl mx-auto pt-14 sm:pt-20 items-center">
+          <div>
             <StaffComment />
           </div>
-          <div className="lg:col-span-1 lg:col-start-2 mt-24 mx-auto">
+          <div className="flex justify-center">
             <Image
               src="/tuyen-dung/about-us-3.jpg"
-              alt="phone"
-              width="460"
-              height="560"
-              className=""
+              alt="Môi trường làm việc HERAMO"
+              width={460}
+              height={560}
+              className="w-full max-w-[420px] h-auto rounded-3xl object-cover shadow-md"
             />
           </div>
         </div>
       </div>
-      <div className="py-12">
+      <div className="py-8">
         <Communication />
       </div>
-      <div className="max-w-7xl mx-auto px-24 py-12">
-        <div className="font-bold text-2xl text-center">
+      <section
+        id="cac-vi-tri-tuyen-dung"
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12"
+      >
+        <div className="font-bold text-2xl sm:text-3xl text-center">
           Các vị trí tuyển dụng
         </div>
-        <div className="flex flex-col gap-5 mt-12">
-          <div className="flex justify-between items-center">
-            <Link
-              href="/tuyen-dung/business-analyst-cum-assistant-to-coo-part-time-intern"
-              className="max-w-[70%] text-lg font-bold hover:underline cursor-pointer"
-            >
-              BUSINESS ANALYST cum ASSISTANT TO COO (PART-TIME / INTERN)
-            </Link>
-            <div className="max-w-[30%]">
-              <button className="flex items-center mt-5 mx-auto gap-2 bg-main px-9 py-3 rounded-[28px] font-bold cursor-pointer">
-                Xem chi tiết
-                <Image src="/arrow.svg" alt="Arrow" width={20} height={20} />
-              </button>
-            </div>
-          </div>
-          <hr />
-          <div className="flex justify-between items-center">
-            <div className="max-w-[70%] text-lg font-bold hover:underline cursor-pointer">
-              NHÂN VIÊN MARKETING OPERATION & OOH (INTERN / PART-TIME)
-            </div>
-            <div className="max-w-[30%]">
-              <button className="flex items-center mt-5 mx-auto gap-2 bg-main px-9 py-3 rounded-[28px] font-bold cursor-pointer">
-                Xem chi tiết
-                <Image src="/arrow.svg" alt="Arrow" width={20} height={20} />
-              </button>
-            </div>
-          </div>
-          <hr />
-          <div className="flex justify-between items-center">
-            <div className="max-w-[70%] text-lg font-bold hover:underline cursor-pointer">
-              TƯ VẤN BÁN HÀNG TẠI CỬA HÀNG (Part-time / Intern)
-            </div>
-            <div className="max-w-[30%]">
-              <button className="flex items-center mt-5 mx-auto gap-2 bg-main px-9 py-3 rounded-[28px] font-bold cursor-pointer">
-                Xem chi tiết
-                <Image src="/arrow.svg" alt="Arrow" width={20} height={20} />
-              </button>
-            </div>
-          </div>
-          <hr />
-          <div className="flex justify-between items-center">
-            <div className="max-w-[70%] text-lg font-bold hover:underline cursor-pointer">
-              NHÂN VIÊN TELESALES (Part-time / Intern)
-            </div>
-            <div className="max-w-[30%]">
-              <button className="flex items-center mt-5 mx-auto gap-2 bg-main px-9 py-3 rounded-[28px] font-bold cursor-pointer">
-                Xem chi tiết
-                <Image src="/arrow.svg" alt="Arrow" width={20} height={20} />
-              </button>
-            </div>
-          </div>
+        <JobListings />
+      </section>
+      <div className="bg-main flex flex-col justify-center items-center gap-5 py-12 px-4">
+        <div className="text-center max-w-md text-base sm:text-lg font-medium">
+          Bạn còn chờ đợi gì nữa? Gửi CV về{" "}
+          <span className="font-bold">hr@heramo.com</span> hoặc nhấn nút ứng
+          tuyển để liên hệ HERAMO nhé.
         </div>
-      </div>
-      <div className="bg-main flex flex-col justify-center items-center gap-5 py-12">
-        <div className="text-center w-[30%]">
-          Bạn còn chờ đợi gì nữa? Nhấn nút ứng tuyển để nộp hồ sơ hoặc liên hệ
-          HERAMO để biết thêm chi tiết nhé.
-        </div>
-        <button className="bg-black text-white px-9 py-3 rounded-4xl font-bold cursor-pointer w-[30%]">
+        <a
+          href="mailto:hr@heramo.com?subject=Ung%20tuyen%20vi%20tri%20tai%20HERAMO"
+          className="inline-flex items-center justify-center bg-black hover:bg-zinc-800 text-white px-9 py-3 rounded-4xl font-bold cursor-pointer w-full sm:w-auto sm:min-w-[260px] transition-colors"
+        >
           ỨNG TUYỂN NGAY
-        </button>
+        </a>
       </div>
-    </main>
+    </div>
   );
 }

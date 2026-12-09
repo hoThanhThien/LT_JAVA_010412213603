@@ -2,7 +2,7 @@
 
 import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/swiper-bundle.css";
-import { Navigation } from "swiper/modules";
+import { Navigation, Pagination } from "swiper/modules";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -98,44 +98,52 @@ export default function News() {
   return (
     <Swiper
       grabCursor={true}
-      slidesPerView={4}
       navigation={true}
+      pagination={{ clickable: true }}
       spaceBetween={20}
-      modules={[Navigation]}
+      modules={[Navigation, Pagination]}
+      breakpoints={{
+        0: { slidesPerView: 1.15 },
+        640: { slidesPerView: 2 },
+        1024: { slidesPerView: 3 },
+        1280: { slidesPerView: 4 },
+      }}
+      className="!pb-12"
     >
-      {listNews.map((item) => {
-        return (
-          <SwiperSlide key={item.id}>
-            <div className="rounded-4xl border border-gray-300 p-5">
+      {listNews.map((item) => (
+        <SwiperSlide key={item.id} className="!h-auto">
+          <div className="h-full rounded-4xl border border-gray-200 bg-white p-5 flex flex-col justify-between shadow-xs">
+            <div>
               <Image
                 src={item.logo}
                 alt={item.title}
-                width="218"
-                height="48"
-                className="w-auto max-w-[218px] h-[48px] object-contain mx-auto mb-5"
+                width={218}
+                height={48}
+                className="w-auto max-w-[190px] h-[44px] object-contain mx-auto mb-5"
               />
-              <div className="text-sm text-gray-500 max-w-[218px] h-[110px]">
+              <div className="text-sm text-gray-600 min-h-[84px] leading-relaxed">
                 {item.description}
               </div>
-              <div className="max-w-[218px] h-[24px] font-bold">
-                {item.title}
-              </div>
-              <Link href={item.link} target="_blank">
-                <button className="flex items-center mt-5 gap-2 bg-main px-9 py-3 rounded-[28px] font-bold cursor-pointer">
-                  Đọc bài viết
-                  <Image
-                    src="/arrow.svg"
-                    alt="Arrow"
-                    width={20}
-                    height={20}
-                    className="w-5 h-auto"
-                  />
-                </button>
-              </Link>
+              <div className="mt-3 font-bold text-gray-900">{item.title}</div>
             </div>
-          </SwiperSlide>
-        );
-      })}
+            <Link
+              href={item.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-5 inline-flex items-center justify-center gap-2 bg-main hover:bg-hover text-black px-7 py-2.5 rounded-[28px] font-bold transition-colors w-full"
+            >
+              Đọc bài viết
+              <Image
+                src="/arrow.svg"
+                alt="Arrow"
+                width={20}
+                height={20}
+                className="w-5 h-auto"
+              />
+            </Link>
+          </div>
+        </SwiperSlide>
+      ))}
     </Swiper>
   );
 }

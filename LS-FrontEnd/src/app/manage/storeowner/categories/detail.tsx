@@ -63,9 +63,12 @@ export const Detail = (props: {
     {
       title: "Ảnh",
       align: "center",
-      render: (_, entity) => (
-        <Image width={100} src={entity.imageDesc} alt="Image" />
-      ),
+      render: (_, entity) =>
+        entity.imageDesc ? (
+          <Image width={80} src={entity.imageDesc} alt={entity.name} />
+        ) : (
+          <span className="text-xs text-gray-400">Chưa có ảnh</span>
+        ),
     },
     {
       title: "Mô tả",
@@ -92,9 +95,9 @@ export const Detail = (props: {
   return (
     <>
       <Modal
-        title="Tạo mới"
+        title="Danh sách dịch vụ"
         open={openModalService}
-        width={1000}
+        width="min(1000px, 95vw)"
         onCancel={() => {
           setOpenModalService(false);
           setDataServiceDetail([]);
@@ -120,6 +123,7 @@ export const Detail = (props: {
           rowKey="id"
           search={false}
           toolBarRender={false}
+          scroll={{ x: "max-content" }}
         />
       </Modal>
       <EditService

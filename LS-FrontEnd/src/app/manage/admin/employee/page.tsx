@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState } from "react";
 import type { ActionType, ProColumns } from "@ant-design/pro-components";
 import { ProTable } from "@ant-design/pro-components";
 import { formatDate } from "@/lib/utils";
@@ -8,34 +8,20 @@ import employeeApiRequests from "@/apiRequests/employee";
 import { EmployeeListType } from "@/schemaValidations/employee.schema";
 import { useHydrated } from "@/hooks/use-hydrated";
 
-export default function EmployeeOrder() {
+export default function AdminEmployeesPage() {
   const mounted = useHydrated();
   const actionRef = useRef<ActionType>(null);
-  const [meta, setMeta] = useState({
-    page: 0,
-    size: 10,
-    totalElements: 0,
-    totalPages: 0,
-  });
-  const [currentPage, setCurrentPage] = useState(1); // Bắt đầu từ 1 cho UI
-  const [pageSize, setPageSize] = useState(10);
   const [loading, setLoading] = useState(false);
-
-  const refreshTable = () => {
-    actionRef.current?.reload();
-  };
 
   // Hàm fetch data riêng để có thể gọi lại khi cần
   const fetchData = async (page: number, size: number) => {
     setLoading(true);
     try {
-      // API thường yêu cầu page bắt đầu từ 0
       const apiPage = page - 1;
       const query = await employeeApiRequests.admin(apiPage, size);
       const res = query.payload;
 
       if (res.data) {
-        setMeta(res.data.meta);
         return {
           data: res.data.result || [],
           success: true,
@@ -44,19 +30,12 @@ export default function EmployeeOrder() {
       }
       return { data: [], success: false, total: 0 };
     } catch (error) {
-      console.error("Failed to fetch orders:", error);
+      console.error("Failed to fetch employees:", error);
       return { data: [], success: false, total: 0 };
     } finally {
       setLoading(false);
     }
   };
-
-  // Khi component mount, trigger fetch dữ liệu ban đầu
-  useEffect(() => {
-    if (mounted && actionRef.current) {
-      actionRef.current.reload();
-    }
-  }, [mounted]);
 
   if (!mounted) {
     return null;
@@ -101,7 +80,7 @@ export default function EmployeeOrder() {
       },
     },
     {
-      title: "Cập nhập",
+      title: "Cập nhật",
       align: "center",
       render(_, entity) {
         return <div>{formatDate(entity.updatedAt)}</div>;
@@ -116,22 +95,17 @@ export default function EmployeeOrder() {
         actionRef={actionRef}
         cardBordered
         search={false}
-        request={async () => {
-          return await fetchData(currentPage, pageSize);
+        scroll={{ x: "max-content" }}
+        request={async (params) => {
+          return await fetchData(params.current ?? 1, params.pageSize ?? 10);
         }}
         rowKey="phone"
         pagination={{
-          current: currentPage,
-          pageSize: pageSize,
-          total: meta.totalElements,
-          onChange: (page, size) => {
-            setCurrentPage(page);
-            setPageSize(size);
-          },
-
+          defaultPageSize: 10,
+          showSizeChanger: true,
           showTotal: (total, range) => (
             <div>
-              {range[0]}-{range[1]} trên {total} rows
+              {range[0]}-{range[1]} trên {total} dòng
             </div>
           ),
         }}

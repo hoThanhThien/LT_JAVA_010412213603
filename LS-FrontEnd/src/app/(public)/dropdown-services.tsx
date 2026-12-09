@@ -13,9 +13,12 @@ export default function DropdownService() {
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <div className="hover:text-main cursor-pointer flex items-center justify-center">
-          Dịch vụ <ChevronDown />
-        </div>
+        <button
+          type="button"
+          className="hover:text-main cursor-pointer inline-flex items-center justify-center gap-1 whitespace-nowrap transition-colors"
+        >
+          Dịch vụ <ChevronDown className="h-4 w-4" />
+        </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem asChild>

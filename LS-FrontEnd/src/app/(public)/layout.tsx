@@ -294,72 +294,140 @@ export default function Layout({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-2">
             <div>
               <div className="text-white font-semibold mb-2">Công ty</div>
-              <div className="space-y-1 text-sm">
-                <div>Về chúng tôi</div>
-                <div>Nhượng quyền thương hiệu</div>
-                <div>Tuyển dụng</div>
-                <div>Trở thành đối tác</div>
-                <div>Blog</div>
-                <div>Điều khoản sử dụng</div>
+              <div className="flex flex-col gap-1.5 text-sm">
+                <Link
+                  href="/ve-chung-toi"
+                  className="hover:text-main transition-colors w-fit"
+                >
+                  Về chúng tôi
+                </Link>
+                <Link
+                  href="/nhuong-quyen"
+                  className="hover:text-main transition-colors w-fit"
+                >
+                  Nhượng quyền thương hiệu
+                </Link>
+                <Link
+                  href="/tuyen-dung"
+                  className="hover:text-main transition-colors w-fit"
+                >
+                  Tuyển dụng
+                </Link>
+                <Link
+                  href="/doi-tac"
+                  className="hover:text-main transition-colors w-fit"
+                >
+                  Trở thành đối tác
+                </Link>
               </div>
             </div>
             <div>
               <div className="text-white font-semibold mb-2">Dịch vụ</div>
-              <div className="space-y-1 text-sm">
-                <div>Giặt sấy</div>
-                <div>Giặt hấp</div>
-                <div>Vệ sinh giày</div>
-                <div>Vệ sinh sofa, nệm, rèm, thảm</div>
-                <div>Vệ sinh máy lạnh</div>
+              <div className="flex flex-col gap-1.5 text-sm">
+                <Link
+                  href="/dich-vu/giat-say"
+                  className="hover:text-main transition-colors w-fit"
+                >
+                  Giặt sấy
+                </Link>
+                <Link
+                  href="/dich-vu/giat-hap-giat-kho"
+                  className="hover:text-main transition-colors w-fit"
+                >
+                  Giặt hấp, giặt khô
+                </Link>
+                <Link
+                  href="/dich-vu/ve-sinh-giay"
+                  className="hover:text-main transition-colors w-fit"
+                >
+                  Vệ sinh giày
+                </Link>
+                <Link
+                  href="/dich-vu/ve-sinh-giat-sofa-nem-rem-tham"
+                  className="hover:text-main transition-colors w-fit"
+                >
+                  Vệ sinh sofa, nệm, rèm, thảm
+                </Link>
+                <Link
+                  href="/dich-vu/ve-sinh-may-lanh"
+                  className="hover:text-main transition-colors w-fit"
+                >
+                  Vệ sinh máy lạnh
+                </Link>
               </div>
             </div>
           </div>
           <hr className="border-t border-gray-700 my-6" />
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
-              <Link href={"/"}>
+              <Link
+                href="https://www.facebook.com/heramo.vn"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook HERAMO"
+              >
                 <Image
                   src="/footer/fb-icon.svg"
-                  alt="fb"
-                  width={0}
-                  height={0}
-                  className="w-auto h-[40px]"
+                  alt="Facebook"
+                  width={40}
+                  height={40}
+                  className="w-auto h-[40px] hover:opacity-80 transition-opacity"
                 />
               </Link>
-              <Link href={"/"}>
+              <Link
+                href="https://www.messenger.com/t/331186783932984/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Zalo / Hỗ trợ HERAMO"
+              >
                 <Image
                   src="/footer/zalo-icon.svg"
-                  alt="zalo"
-                  width={0}
-                  height={0}
-                  className="w-auto h-[40px]"
+                  alt="Zalo"
+                  width={40}
+                  height={40}
+                  className="w-auto h-[40px] hover:opacity-80 transition-opacity"
                 />
               </Link>
-              <Link href={"/"}>
+              <Link
+                href="https://www.instagram.com/heramo.vn/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram HERAMO"
+              >
                 <Image
                   src="/footer/ins-icon.svg"
-                  alt="inx"
-                  width={0}
-                  height={0}
-                  className="w-auto h-[40px]"
+                  alt="Instagram"
+                  width={40}
+                  height={40}
+                  className="w-auto h-[40px] hover:opacity-80 transition-opacity"
                 />
               </Link>
-              <Link href={"/"}>
+              <Link
+                href="https://www.youtube.com/@HERAMO"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="YouTube HERAMO"
+              >
                 <Image
                   src="/footer/youtube-icon.svg"
-                  alt="youtube"
-                  width={0}
-                  height={0}
-                  className="w-auto h-[40px]"
+                  alt="YouTube"
+                  width={40}
+                  height={40}
+                  className="w-auto h-[40px] hover:opacity-80 transition-opacity"
                 />
               </Link>
-              <Link href={"/"}>
+              <Link
+                href="https://www.linkedin.com/company/heramo/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn HERAMO"
+              >
                 <Image
                   src="/footer/linkedin-icon.svg"
-                  alt="linkedin"
-                  width={0}
-                  height={0}
-                  className="w-auto h-[40px]"
+                  alt="LinkedIn"
+                  width={40}
+                  height={40}
+                  className="w-auto h-[40px] hover:opacity-80 transition-opacity"
                 />
               </Link>
             </div>

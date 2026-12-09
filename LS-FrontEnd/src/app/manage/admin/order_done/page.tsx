@@ -15,11 +15,16 @@ import orderApiRequests from "@/apiRequests/order";
 import { Tag } from "antd";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { formatCurrency } from "@/lib/utils";
+import { Detail } from "@/app/manage/employee/detail";
 
 export default function AdminOrderDone() {
   const mounted = useHydrated();
   const actionRef = useRef<ActionType>(null);
   const [loading, setLoading] = useState(false);
+  const [openViewDetail, setOpenViewDetail] = useState(false);
+  const [dataViewDetail, setDataViewDetail] = useState<OrderListType | null>(
+    null
+  );
 
   // Hàm fetch data riêng để có thể gọi lại khi cần
   const fetchData = async (page: number, size: number) => {
@@ -87,8 +92,8 @@ export default function AdminOrderDone() {
       dataIndex: "orderStatus",
       align: "center",
       render: (_, entity) => (
-        <Tag color={entity.orderStatus === "DONE" ? "green" : "yellow"}>
-          {entity.orderStatus}
+        <Tag color={entity.orderStatus === "DONE" ? "green" : "gold"}>
+          {entity.orderStatus === "DONE" ? "Hoàn thành" : "Đang xử lý"}
         </Tag>
       ),
     },
@@ -101,23 +106,24 @@ export default function AdminOrderDone() {
     {
       hideInSearch: true,
       align: "center",
-      render() {
+      render(_, entity) {
         return (
-          <>
-            <DropdownMenu modal={false}>
-              <DropdownMenuTrigger asChild>
-                <EllipsisIcon className="cursor-pointer" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem className="cursor-pointer">
-                  Xem chi tiết
-                </DropdownMenuItem>
-                <DropdownMenuItem className="cursor-pointer">
-                  Xoá đơn hàng
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </>
+          <DropdownMenu modal={false}>
+            <DropdownMenuTrigger asChild>
+              <EllipsisIcon className="cursor-pointer mx-auto" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem
+                onClick={() => {
+                  setDataViewDetail(entity);
+                  setOpenViewDetail(true);
+                }}
+                className="cursor-pointer"
+              >
+                Xem chi tiết
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         );
       },
     },
@@ -130,6 +136,7 @@ export default function AdminOrderDone() {
         actionRef={actionRef}
         cardBordered
         search={false}
+        scroll={{ x: "max-content" }}
         request={async (params) => {
           return await fetchData(params.current ?? 1, params.pageSize ?? 10);
         }}
@@ -139,12 +146,18 @@ export default function AdminOrderDone() {
           showSizeChanger: true,
           showTotal: (total, range) => (
             <div>
-              {range[0]}-{range[1]} trên {total} rows
+              {range[0]}-{range[1]} trên {total} dòng
             </div>
           ),
         }}
         headerTitle="Đơn hàng hoàn thành"
         loading={loading}
+      />
+      <Detail
+        openViewDetail={openViewDetail}
+        setOpenViewDetail={setOpenViewDetail}
+        dataViewDetail={dataViewDetail}
+        setDataViewDetail={setDataViewDetail}
       />
     </>
   );

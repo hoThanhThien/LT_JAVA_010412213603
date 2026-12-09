@@ -11,8 +11,9 @@ const fontSans = FontSans({
   variable: "--font-sans",
 });
 export const metadata: Metadata = {
-  title: "HERAMO",
-  description: "Description",
+  title: "HERAMO - Hệ thống nhượng quyền & ứng dụng giặt ủi vệ sinh cao cấp 4.0",
+  description:
+    "HERAMO cung cấp dịch vụ giặt ủi, giặt hấp, vệ sinh giày, sofa, nệm, rèm, thảm và máy lạnh cao cấp 4.0 giao nhận tận nơi tại TP. HCM.",
 };
 
 export default function RootLayout({
@@ -21,17 +22,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="vi" suppressHydrationWarning>
       <body
         className={cn(
           "min-h-screen bg-background font-sans antialiased",
           fontSans.variable
         )}
       >
-        <AppProvider>
-          {children}
-          <ToastContainer />
-        </AppProvider>
+        <AppProvider>{children}</AppProvider>
       </body>
     </html>
   );

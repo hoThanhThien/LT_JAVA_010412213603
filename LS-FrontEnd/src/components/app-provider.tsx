@@ -24,7 +24,7 @@ export default function AppProvider({
       {children}
       <RefreshToken />
       <ReactQueryDevtools initialIsOpen={false} />
-      <ToastContainer />
+      <ToastContainer position="bottom-left" autoClose={3000} />
     </QueryClientProvider>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LoginBody, LoginBodyType } from "@/schemaValidations/auth.schema";
@@ -10,13 +11,32 @@ import { toast } from "react-toastify";
 import { useAuthStore } from "@/lib/zustand";
 import { useRouter, useSearchParams } from "next/navigation";
 import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
+import { Eye, EyeOff } from "lucide-react";
 import { auth, googleProvider } from "../../firebase";
+
+const getSafeRedirectPath = (
+  redirectParam: string | null,
+  role?: string | null
+) => {
+  if (
+    redirectParam &&
+    redirectParam.startsWith("/") &&
+    !redirectParam.startsWith("//")
+  ) {
+    return redirectParam;
+  }
+  if (role === "Admin") return "/manage/admin";
+  if (role === "StoreOwner") return "/manage/storeowner";
+  if (role === "Employee") return "/manage/employee";
+  return null;
+};
 
 export default function Login(props: {
   openAuth: boolean;
   setOpenAuth: (open: boolean) => void;
   setActiveTab: (tab: string) => void;
 }) {
+  const [showPassword, setShowPassword] = useState(false);
   const loginMutation = useLoginMutation();
   const googleLoginMutation = useGoogleLoginMutation();
   const router = useRouter();
@@ -43,7 +63,11 @@ export default function Login(props: {
         hideProgressBar: false,
         closeOnClick: false,
       });
-      if (redirect) router.push(redirect);
+      const target = getSafeRedirectPath(
+        redirect,
+        result.payload.data?.account?.role
+      );
+      if (target) router.push(target);
     } catch (error: any) {
       handleErrorApi({ error, setError: form.setError });
     }
@@ -67,7 +91,11 @@ export default function Login(props: {
         hideProgressBar: false,
         closeOnClick: false,
       });
-      if (redirect) router.push(redirect);
+      const target = getSafeRedirectPath(
+        redirect,
+        res.payload.data?.account?.role
+      );
+      if (target) router.push(target);
     } catch (error: unknown) {
       const firebaseCode =
         typeof error === "object" && error !== null && "code" in error
@@ -91,16 +119,14 @@ export default function Login(props: {
   };
   return (
     <div className="sm:mx-auto sm:w-full sm:max-w-sm">
-      <div className="my-10 text-center text-2xl/9 font-bold tracking-tight text-gray-900">
+      <div className="my-6 text-center text-2xl/9 font-bold tracking-tight text-gray-900">
         Đăng nhập tài khoản
       </div>
       <Form {...form}>
         <form
-          className="space-y-3"
+          className="space-y-3.5"
           noValidate
-          onSubmit={form.handleSubmit(onSubmit, (err) => {
-            console.warn(err);
-          })}
+          onSubmit={form.handleSubmit(onSubmit)}
         >
           <FormField
             control={form.control}
@@ -108,13 +134,19 @@ export default function Login(props: {
             render={({ field }) => (
               <FormItem>
                 <div>
-                  <label className="block text-sm/6 font-medium text-gray-900">
+                  <label
+                    htmlFor="login-phone"
+                    className="block text-sm/6 font-medium text-gray-900"
+                  >
                     Số điện thoại
                   </label>
-                  <div className="mt-2">
+                  <div className="mt-1.5">
                     <input
-                      type="text"
-                      className="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 focus:outline-2 focus:-outline-offset-2 focus:outline-main sm:text-sm/6"
+                      id="login-phone"
+                      type="tel"
+                      placeholder="0901234567"
+                      autoComplete="tel"
+                      className="block w-full rounded-lg bg-white px-3 py-2 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-main sm:text-sm/6"
                       {...field}
                     />
                   </div>
@@ -131,25 +163,43 @@ export default function Login(props: {
               <FormItem>
                 <div>
                   <div className="flex items-center justify-between">
-                    <label className="block text-sm/6 font-medium text-gray-900">
+                    <label
+                      htmlFor="login-password"
+                      className="block text-sm/6 font-medium text-gray-900"
+                    >
                       Mật khẩu
                     </label>
                     <div className="text-sm">
                       <button
                         type="button"
                         onClick={() => props.setActiveTab("forgot-password")}
-                        className="cursor-pointer font-semibold text-main hover:text-hover"
+                        className="cursor-pointer font-semibold text-amber-700 hover:text-amber-800"
                       >
                         Quên mật khẩu?
                       </button>
                     </div>
                   </div>
-                  <div className="mt-2">
+                  <div className="relative mt-1.5">
                     <input
-                      type="password"
-                      className="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 focus:outline-2 focus:-outline-offset-2 focus:outline-main sm:text-sm/6"
+                      id="login-password"
+                      type={showPassword ? "text" : "password"}
+                      placeholder="Nhập mật khẩu"
+                      autoComplete="current-password"
+                      className="block w-full rounded-lg bg-white py-2 pr-10 pl-3 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-main sm:text-sm/6"
                       {...field}
                     />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-zinc-400 hover:text-zinc-600"
+                      aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                    >
+                      {showPassword ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
+                    </button>
                   </div>
                   <FormMessage />
                 </div>
@@ -157,12 +207,13 @@ export default function Login(props: {
             )}
           />
 
-          <div>
+          <div className="pt-1">
             <button
+              type="submit"
               disabled={loginMutation.isPending}
-              className="cursor-pointer flex w-full justify-center rounded-md bg-main px-3 py-1.5 text-sm/6 font-semibold text-white shadow-xs hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-main disabled:opacity-50 disabled:cursor-not-allowed"
+              className="cursor-pointer flex w-full justify-center rounded-lg bg-main px-3 py-2.5 text-sm/6 font-bold text-black shadow-xs hover:bg-hover transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-main disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Đăng nhập
+              {loginMutation.isPending ? "Đang đăng nhập..." : "Đăng nhập"}
             </button>
           </div>
         </form>
@@ -176,7 +227,7 @@ export default function Login(props: {
         type="button"
         disabled={googleLoginMutation.isPending}
         onClick={handleGoogleLogin}
-        className="cursor-pointer flex w-full items-center justify-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm/6 font-semibold text-gray-700 shadow-xs hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="cursor-pointer flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm/6 font-semibold text-gray-700 shadow-xs hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
           <path
@@ -200,16 +251,17 @@ export default function Login(props: {
           ? "Đang xử lý..."
           : "Đăng nhập bằng Google"}
       </button>
-      <p className="mt-10 text-center text-sm/6 text-gray-500">
+      <p className="mt-6 text-center text-sm/6 text-gray-500">
         Chưa có tài khoản?{" "}
-        <span
-          className="font-semibold text-main hover:text-hover cursor-pointer"
+        <button
+          type="button"
+          className="font-semibold text-amber-700 hover:text-amber-800 cursor-pointer"
           onClick={() => {
             props.setActiveTab("register");
           }}
         >
           Đăng ký ngay
-        </span>
+        </button>
       </p>
     </div>
   );

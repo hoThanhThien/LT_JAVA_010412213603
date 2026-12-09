@@ -72,7 +72,7 @@ export default function AdminStoresPage() {
       title: "Cửa hàng trưởng",
       align: "center",
       render(_, entity) {
-        return <div>{entity.storeOwner.username}</div>;
+        return <div>{entity.storeOwner?.username ?? "Chưa gán"}</div>;
       },
     },
     {
@@ -91,6 +91,7 @@ export default function AdminStoresPage() {
         actionRef={actionRef}
         cardBordered
         search={false}
+        scroll={{ x: "max-content" }}
         request={async (params) => {
           return await fetchData(params.current ?? 1, params.pageSize ?? 10);
         }}

@@ -7,6 +7,7 @@ import { EmployeeListType } from "@/schemaValidations/employee.schema";
 import { useUpdateEmployeeByStoreOwnerMutation } from "@/queries/useEmployee";
 import { toast } from "react-toastify";
 import employeeApiRequests from "@/apiRequests/employee";
+import { handleErrorApi } from "@/lib/utils";
 
 export const EditEmployeeByStoreOwner = (props: {
   openModalUpdate: boolean;
@@ -60,7 +61,7 @@ export const EditEmployeeByStoreOwner = (props: {
       refreshTable();
     } catch (error) {
       setIsSubmit(false);
-      console.log(error);
+      handleErrorApi({ error });
     }
   };
 
@@ -119,7 +120,7 @@ export const EditEmployeeByStoreOwner = (props: {
                   closeOnClick: false,
                 });
               } catch (error) {
-                console.log(error);
+                handleErrorApi({ error });
               } finally {
                 setIsDelete(false);
               }

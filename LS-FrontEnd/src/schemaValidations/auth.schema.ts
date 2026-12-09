@@ -3,8 +3,12 @@ import z from "zod";
 
 export const LoginBody = z
   .object({
-    phone: z.string().min(10).max(15),
-    password: z.string().min(3).max(100),
+    phone: z
+      .string()
+      .trim()
+      .min(10, "Số điện thoại tối thiểu 10 chữ số")
+      .max(15, "Số điện thoại tối đa 15 chữ số"),
+    password: z.string().min(3, "Vui lòng nhập mật khẩu").max(100),
   })
   .strict();
 
@@ -46,9 +50,24 @@ export type SessionResType = {
 
 export const RegisterBody = z
   .object({
-    username: z.string().min(3).max(100),
-    phone: z.string().min(10).max(15),
-    password: z.string().min(3).max(100),
+    username: z
+      .string()
+      .trim()
+      .min(2, "Họ và tên tối thiểu 2 ký tự")
+      .max(100, "Họ và tên tối đa 100 ký tự"),
+    phone: z
+      .string()
+      .trim()
+      .regex(
+        /^0\d{9}$/,
+        "Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng số 0"
+      ),
+    password: z
+      .string()
+      .regex(
+        /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@#$%^&+=!*._?-]).{8,100}$/,
+        "Mật khẩu từ 8 ký tự trở lên, gồm chữ, số và ký tự đặc biệt (@#$%^&+=!*._?-)"
+      ),
     idToken: z.string().optional(),
   })
   .strict();

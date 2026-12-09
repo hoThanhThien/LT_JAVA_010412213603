@@ -18,13 +18,12 @@ export async function POST(request: Request) {
   clearRefreshCache(refreshToken);
   await clearAuthCookies();
 
+  if (!accessToken && !refreshToken) {
+    return Response.json({ message: "Đã đăng xuất" });
+  }
+
   if (!accessToken || !refreshToken) {
-    return Response.json(
-      {
-        message: "Không tìm thấy token",
-      },
-      { status: 401 }
-    );
+    return Response.json({ message: "Đã xóa phiên đăng nhập" });
   }
 
   try {
@@ -34,10 +33,10 @@ export async function POST(request: Request) {
     });
 
     return Response.json(result.payload);
-  } catch (error) {
+  } catch {
     return Response.json(
       {
-        message: "Lỗi khi gọi API đến server backend",
+        message: "Đã đăng xuất khỏi trình duyệt",
       },
       {
         status: 200,
