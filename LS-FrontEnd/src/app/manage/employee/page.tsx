@@ -15,6 +15,7 @@ import orderApiRequests from "@/apiRequests/order";
 import { toast } from "react-toastify";
 import { Tag } from "antd";
 import { Detail } from "./detail";
+import PaymentConfirmModal from "@/components/manage/payment-confirm-modal";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { formatCurrency, handleErrorApi } from "@/lib/utils";
 
@@ -26,6 +27,8 @@ export default function EmployeeOrder() {
   const [dataViewDetail, setDataViewDetail] = useState<OrderListType | null>(
     null
   );
+  const [confirmPaymentOrder, setConfirmPaymentOrder] =
+    useState<OrderListType | null>(null);
   const [loading, setLoading] = useState(false);
 
   const refreshTable = () => {
@@ -105,6 +108,19 @@ export default function EmployeeOrder() {
       ),
     },
     {
+      title: "Thanh toán",
+      dataIndex: "paymentStatus",
+      align: "center",
+      render: (_, entity) =>
+        entity.paymentStatus === "PAID" ? (
+          <Tag color="green">Đã thanh toán</Tag>
+        ) : entity.paymentStatus === "CANCELLED" ? (
+          <Tag color="red">Đã hủy</Tag>
+        ) : (
+          <Tag color="orange">Chờ thanh toán</Tag>
+        ),
+    },
+    {
       title: "Tổng tiền",
       dataIndex: "totalAmount",
       render: (_, entity) => <span>{formatCurrency(entity.totalAmount)}</span>,
@@ -146,6 +162,15 @@ export default function EmployeeOrder() {
                     Hoàn thành
                   </DropdownMenuItem>
                 )}
+                {entity.paymentStatus !== "PAID" &&
+                  entity.paymentStatus !== "CANCELLED" && (
+                    <DropdownMenuItem
+                      onClick={() => setConfirmPaymentOrder(entity)}
+                      className="cursor-pointer font-medium text-emerald-700"
+                    >
+                      Xác nhận thanh toán
+                    </DropdownMenuItem>
+                  )}
                 <DropdownMenuItem
                   onClick={() => {
                     setOpenViewDetail(true);
@@ -193,6 +218,13 @@ export default function EmployeeOrder() {
         setOpenViewDetail={setOpenViewDetail}
         dataViewDetail={dataViewDetail}
         setDataViewDetail={setDataViewDetail}
+      />
+      <PaymentConfirmModal
+        open={Boolean(confirmPaymentOrder)}
+        onClose={() => setConfirmPaymentOrder(null)}
+        role="employee"
+        order={confirmPaymentOrder}
+        onSuccess={refreshTable}
       />
     </>
   );

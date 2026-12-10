@@ -12,10 +12,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { OrderListType } from "@/schemaValidations/order.schema";
 import orderApiRequests from "@/apiRequests/order";
+import paymentApiRequests from "@/apiRequests/payment";
 import { Tag } from "antd";
+import { toast } from "react-toastify";
 import { Detail } from "./detail";
+import PaymentConfirmModal from "@/components/manage/payment-confirm-modal";
 import { useHydrated } from "@/hooks/use-hydrated";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, handleErrorApi } from "@/lib/utils";
 
 export default function StoreOwnerOrder() {
   const mounted = useHydrated();
@@ -23,6 +26,8 @@ export default function StoreOwnerOrder() {
   const [dataViewDetail, setDataViewDetail] = useState<OrderListType | null>(
     null
   );
+  const [confirmPaymentOrder, setConfirmPaymentOrder] =
+    useState<OrderListType | null>(null);
 
   const actionRef = useRef<ActionType>(null);
   const [loading, setLoading] = useState(false);
@@ -105,6 +110,19 @@ export default function StoreOwnerOrder() {
       ),
     },
     {
+      title: "Thanh toán",
+      dataIndex: "paymentStatus",
+      align: "center",
+      render: (_, entity) =>
+        entity.paymentStatus === "PAID" ? (
+          <Tag color="green">Đã thanh toán</Tag>
+        ) : entity.paymentStatus === "CANCELLED" ? (
+          <Tag color="red">Đã hủy</Tag>
+        ) : (
+          <Tag color="orange">Chờ thanh toán</Tag>
+        ),
+    },
+    {
       title: "Tổng tiền (VND)",
       dataIndex: "totalAmount",
       align: "center",
@@ -121,6 +139,37 @@ export default function StoreOwnerOrder() {
                 <EllipsisIcon className="cursor-pointer" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
+                {entity.paymentStatus !== "PAID" &&
+                  entity.paymentStatus !== "CANCELLED" && (
+                    <>
+                      <DropdownMenuItem
+                        onClick={() => setConfirmPaymentOrder(entity)}
+                        className="cursor-pointer font-medium text-emerald-700"
+                      >
+                        Xác nhận thanh toán
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={async () => {
+                          try {
+                            setLoading(true);
+                            const res = await paymentApiRequests.cancelPayment(
+                              "storeowner",
+                              entity.id
+                            );
+                            toast.success(res.payload.message);
+                            actionRef.current?.reload();
+                          } catch (error) {
+                            handleErrorApi({ error });
+                          } finally {
+                            setLoading(false);
+                          }
+                        }}
+                        className="cursor-pointer text-red-600"
+                      >
+                        Hủy thanh toán
+                      </DropdownMenuItem>
+                    </>
+                  )}
                 <DropdownMenuItem
                   onClick={() => {
                     setOpenViewDetail(true);
@@ -167,6 +216,13 @@ export default function StoreOwnerOrder() {
         setOpenViewDetail={setOpenViewDetail}
         dataViewDetail={dataViewDetail}
         setDataViewDetail={setDataViewDetail}
+      />
+      <PaymentConfirmModal
+        open={Boolean(confirmPaymentOrder)}
+        onClose={() => setConfirmPaymentOrder(null)}
+        role="storeowner"
+        order={confirmPaymentOrder}
+        onSuccess={() => actionRef.current?.reload()}
       />
     </>
   );

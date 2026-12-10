@@ -33,6 +33,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.regex.Pattern;
 
 @Slf4j
 @Service
@@ -346,7 +347,9 @@ public class PaymentServiceImpl implements PaymentService {
         return cassoOpenPlatformClient.lookupBankAccount(bin, accountNumber);
     }
 
-    private User requireStaffAccessForOrder(Order order) {
+    private record StaffActor(Roles role, String username) {}
+
+    private StaffActor requireStaffAccessForOrder(Order order) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !authentication.isAuthenticated()
                 || "anonymousUser".equals(authentication.getName())) {
@@ -357,13 +360,10 @@ public class PaymentServiceImpl implements PaymentService {
                 .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
         User currentUser = SecurityUtils.resolveCurrentUser(authentication, userRepository::findById, userRepository::findByUsername);
         if (isAdmin) {
-            if (currentUser != null) {
-                return currentUser;
-            }
-            User fallbackAdmin = new User();
-            fallbackAdmin.setUsername("Admin");
-            fallbackAdmin.setRoles(Roles.Admin);
-            return fallbackAdmin;
+            String adminName = currentUser != null && currentUser.getUsername() != null && !currentUser.getUsername().isBlank()
+                    ? currentUser.getUsername()
+                    : "Admin";
+            return new StaffActor(Roles.Admin, adminName);
         }
 
         if (currentUser == null) {
@@ -375,7 +375,7 @@ public class PaymentServiceImpl implements PaymentService {
                     || !order.getLaundryShop().getStoreOwner().getId().equals(currentUser.getId())) {
                 throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền thao tác đơn hàng của cửa hàng khác");
             }
-            return currentUser;
+            return new StaffActor(Roles.StoreOwner, currentUser.getUsername());
         }
 
         if (currentUser.getRoles() == Roles.Employee) {
@@ -384,21 +384,21 @@ public class PaymentServiceImpl implements PaymentService {
                     || !employee.getShop().getId().equals(order.getLaundryShop().getId())) {
                 throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền thao tác đơn hàng của cửa hàng khác");
             }
-            return currentUser;
+            return new StaffActor(Roles.Employee, currentUser.getUsername());
         }
 
         throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Chỉ Admin, Chủ cửa hàng hoặc Nhân viên mới có quyền xác nhận thanh toán");
     }
 
-    private String formatActorLabel(User actor) {
+    private String formatActorLabel(StaffActor actor) {
         if (actor == null) return "Hệ thống";
-        String rolePrefix = switch (actor.getRoles()) {
+        String rolePrefix = switch (actor.role()) {
             case Admin -> "Quản trị viên";
             case StoreOwner -> "Chủ cửa hàng";
             case Employee -> "Nhân viên";
             default -> "Hệ thống";
         };
-        String name = (actor.getUsername() != null && !actor.getUsername().isBlank()) ? actor.getUsername() : "N/A";
+        String name = (actor.username() != null && !actor.username().isBlank()) ? actor.username() : "N/A";
         return rolePrefix + " • " + name;
     }
 
@@ -410,7 +410,7 @@ public class PaymentServiceImpl implements PaymentService {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy đơn hàng"));
 
-        User actor = requireStaffAccessForOrder(order);
+        StaffActor actor = requireStaffAccessForOrder(order);
 
         if (order.getPaymentStatus() == PaymentStatus.PAID) {
             return new ApiResponse<>("Đơn hàng này đã được thanh toán trước đó", null);
@@ -465,8 +465,8 @@ public class PaymentServiceImpl implements PaymentService {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy đơn hàng"));
 
-        User actor = requireStaffAccessForOrder(order);
-        if (actor.getRoles() == Roles.Employee) {
+        StaffActor actor = requireStaffAccessForOrder(order);
+        if (actor.role() == Roles.Employee) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Nhân viên không có quyền hủy thanh toán");
         }
         if (order.getPaymentStatus() == PaymentStatus.PAID) {

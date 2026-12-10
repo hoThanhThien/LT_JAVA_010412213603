@@ -153,6 +153,10 @@ export default function CustomerListOrder() {
           <span className="inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-bold text-green-800">
             Đã thanh toán
           </span>
+        ) : entity.paymentStatus === "CANCELLED" ? (
+          <span className="inline-flex rounded-full bg-red-100 px-3 py-1 text-xs font-bold text-red-700">
+            Đã hủy
+          </span>
         ) : (
           <div className="flex flex-col items-center gap-1.5">
             <span className="inline-flex rounded-full bg-gray-100 px-2.5 py-0.5 text-[11px] font-medium text-gray-600">
@@ -286,6 +290,10 @@ export default function CustomerListOrder() {
                         {entity.paymentStatus === "PAID" ? (
                           <span className="inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-bold text-green-800">
                             Đã thanh toán
+                          </span>
+                        ) : entity.paymentStatus === "CANCELLED" ? (
+                          <span className="inline-flex rounded-full bg-red-100 px-3 py-1 text-xs font-bold text-red-700">
+                            Đã hủy
                           </span>
                         ) : (
                           <>
