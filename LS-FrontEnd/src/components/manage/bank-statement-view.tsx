@@ -535,7 +535,7 @@ export default function BankStatementView() {
     } catch {
       return selectedTx.rawJson;
     }
-  }, [selectedTx?.rawJson]);
+  }, [selectedTx]);
 
   if (!hydrated) {
     return null;
