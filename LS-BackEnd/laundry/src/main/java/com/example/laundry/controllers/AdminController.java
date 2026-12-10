@@ -1,8 +1,10 @@
 package com.example.laundry.controllers;
 
 import com.example.laundry.dto.*;
+import com.example.laundry.models.order.ConsultationStatus;
 import com.example.laundry.models.user.StoreOwner;
 import com.example.laundry.services.AdminService;
+import com.example.laundry.services.ConsultationService;
 import com.example.laundry.services.EmployeeService;
 import com.example.laundry.services.LaundryShopService;
 import com.example.laundry.utils.ApiResponse;
@@ -23,6 +25,8 @@ public class AdminController {
     private EmployeeService employeeService;
     @Autowired
     private LaundryShopService laundryShopService;
+    @Autowired
+    private ConsultationService consultationService;
 
     @PostMapping("/storeowner/create")
     @PreAuthorize("hasRole('ADMIN')")
@@ -143,5 +147,31 @@ public class AdminController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
         return ResponseEntity.ok(laundryShopService.getAllShops(page, size));
+    }
+
+    @GetMapping("/consultations")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<PagedResponse<ConsultationResponse>> getAllConsultations(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(consultationService.getAdminConsultations(page, size));
+    }
+
+    @PutMapping("/consultations/{id}/status")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<ConsultationResponse>> updateConsultationStatus(
+            @PathVariable Long id,
+            @RequestParam String status) {
+        ConsultationStatus targetStatus;
+        try {
+            targetStatus = ConsultationStatus.valueOf(status.trim().toUpperCase());
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(new ApiResponse<>("Trạng thái yêu cầu tư vấn không hợp lệ", null));
+        }
+        ApiResponse<ConsultationResponse> response = consultationService.updateStatusByAdmin(id, targetStatus);
+        if (response.getData() == null) {
+            return ResponseEntity.badRequest().body(response);
+        }
+        return ResponseEntity.ok(response);
     }
 }

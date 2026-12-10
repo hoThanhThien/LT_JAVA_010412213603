@@ -3,6 +3,7 @@ import {
   CheckCircle2,
   LayoutDashboard,
   Package,
+  PhoneCall,
   ScrollText,
   ShieldUser,
   Store,
@@ -49,6 +50,11 @@ export const SiderAdmin: MenuItem[] = [
     label: <Link href="/manage/admin/order_done">Đơn hoàn thành</Link>,
     icon: <CheckCircle2 className="h-4 w-4" />,
   },
+  {
+    key: "/manage/admin/consultation",
+    label: <Link href="/manage/admin/consultation">Yêu cầu tư vấn</Link>,
+    icon: <PhoneCall className="h-4 w-4" />,
+  },
 ];
 
 export const SiderStoreOwner: MenuItem[] = [
@@ -71,6 +77,11 @@ export const SiderStoreOwner: MenuItem[] = [
     key: "/manage/storeowner/categories",
     label: <Link href="/manage/storeowner/categories">Dịch vụ</Link>,
     icon: <ScrollText className="h-4 w-4" />,
+  },
+  {
+    key: "/manage/storeowner/consultation",
+    label: <Link href="/manage/storeowner/consultation">Yêu cầu tư vấn</Link>,
+    icon: <PhoneCall className="h-4 w-4" />,
   },
 ];
 

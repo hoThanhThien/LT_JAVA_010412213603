@@ -222,7 +222,7 @@ export default function Layout({
       </Suspense>
       {isAuth && <Setting />}
       {isAuth && <CustomerListOrder />}
-      {isAuth && <Order />}
+      <Order />
       <main className="flex flex-1 flex-col mt-16 md:mt-20 gap-4 md:gap-8">
         {children}
       </main>

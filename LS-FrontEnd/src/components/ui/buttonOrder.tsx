@@ -8,8 +8,7 @@ export default function ButtonOrder(props: {
   service?: string;
   children: React.ReactNode;
 }) {
-  const { isAuth, setOpenAuth, setOpenOrder, setBookingPreset } =
-    useAuthStore();
+  const { setOpenOrder, setBookingPreset } = useAuthStore();
   return (
     <div
       className={props.className}
@@ -20,11 +19,7 @@ export default function ButtonOrder(props: {
             service: props.service ?? "",
           });
         }
-        if (!isAuth) {
-          setOpenAuth(true);
-        } else {
-          setOpenOrder(true);
-        }
+        setOpenOrder(true);
       }}
     >
       {props.children}

@@ -1504,4 +1504,131 @@ class SecurityAndServiceRegressionTests {
             .content("{\"refreshToken\":\"" + refreshToken + "\"}"))
         .andExpect(status().isForbidden());
   }
+
+  @Test
+  void guestAndCustomerCanCreateConsultationsAndManageFromAdminAndStoreOwner() throws Exception {
+    StoreOwner owner = createOwnerWithShop("0951000001", "Consult Test Shop");
+    Admin admin = new Admin();
+    admin.setUsername("Consult Admin");
+    admin.setPassword(passwordEncoder.encode("AdminPass@123"));
+    admin.setEmail("consultadmin@test.local");
+    admin.setPhone("0951000002");
+    admin.setAddress("HCMC");
+    admin.setRoles(Roles.Admin);
+    adminRepository.save(admin);
+
+    Customer customer = new Customer(
+        "Logged Consult Customer",
+        passwordEncoder.encode("CustPass@123"),
+        "custconsult@test.local",
+        "0951000003",
+        "HCMC",
+        Roles.Customer
+    );
+    customerRepository.save(customer);
+
+    // 1. Walk-in guest can submit quick consultation without authentication
+    MvcResult guestRes = mockMvc.perform(post("/public/consultations")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\"customerName\":\"Khach Vang Lai\",\"phone\":\"0951000004\",\"note\":\"Giat sofa\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.customerName").value("Khach Vang Lai"))
+        .andExpect(jsonPath("$.data.phone").value("0951000004"))
+        .andExpect(jsonPath("$.data.guest").value(true))
+        .andExpect(jsonPath("$.data.status").value("PENDING"))
+        .andReturn();
+    Long guestConsultId = ((Number) JsonPath.read(guestRes.getResponse().getContentAsString(), "$.data.id")).longValue();
+
+    // 2. Logged-in Customer does not need to re-type name/phone if account already has them
+    String custToken = loginAndExtractToken("0951000003", "CustPass@123", "accessToken");
+    mockMvc.perform(post("/public/consultations")
+            .header(HttpHeaders.AUTHORIZATION, "Bearer " + custToken)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.customerName").value("Logged Consult Customer"))
+        .andExpect(jsonPath("$.data.phone").value("0951000003"))
+        .andExpect(jsonPath("$.data.guest").value(false));
+
+    // 3. Admin and StoreOwner can list & update status
+    String adminToken = loginAndExtractToken("0951000002", "AdminPass@123", "accessToken");
+    mockMvc.perform(get("/admin/consultations")
+            .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.meta.totalElements").value(org.hamcrest.Matchers.greaterThanOrEqualTo(2)));
+
+    mockMvc.perform(put("/admin/consultations/" + guestConsultId + "/status")
+            .param("status", "CONTACTED")
+            .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.status").value("CONTACTED"));
+
+    String ownerToken = loginAndExtractToken(owner.getPhone(), "secret123", "accessToken");
+    mockMvc.perform(get("/storeowner/consultations")
+            .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.meta.totalElements").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)));
+
+    mockMvc.perform(put("/storeowner/consultations/" + guestConsultId + "/status")
+            .param("status", "COMPLETED")
+            .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.status").value("COMPLETED"));
+  }
+
+  @Test
+  void guestCanCreateFullOrderAndViewVietQrOnlyWithMatchingGuestToken() throws Exception {
+    StoreOwner owner = createOwnerWithShop("0952000001", "Guest Order Shop");
+    LaundryShop shop = laundryShopRepository.findByStoreOwner(owner);
+    assertNotNull(shop);
+
+    ServiceCategoryDTO catDto = new ServiceCategoryDTO();
+    catDto.setName("Giặt Vãng Lai");
+    catDto.setImageDesc("img");
+    catDto.setDescription("Desc");
+    Long categoryId = storeOwnerService.createServiceCategory(owner, catDto).getData().getId();
+
+    ServiceDTO svcDto = new ServiceDTO();
+    svcDto.setCategoryId(categoryId);
+    svcDto.setName("Giặt Thường");
+    svcDto.setDescription("Desc");
+    svcDto.setEstimatedTime("24h");
+    svcDto.setPrice(25000.0);
+    svcDto.setImageDesc("img");
+    Long serviceId = storeOwnerService.createService(owner, svcDto).getData().getId();
+
+    String guestOrderBody = String.format(
+        "{\"laundryShop\":{\"id\":%d},\"serviceCategory\":{\"id\":%d},\"service\":{\"id\":%d},\"orderVolume\":2.0,\"username\":\"Khach Vang Lai Order\",\"phone\":\"0952000002\",\"address\":\"99 Le Loi, Q1\",\"instructions\":\"Goi truoc\",\"imgProduct\":\"\"}",
+        shop.getId(), categoryId, serviceId);
+
+    MvcResult guestRes = mockMvc.perform(post("/public/orders/create")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(guestOrderBody))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.guestOrder").value(true))
+        .andExpect(jsonPath("$.data.username").value("Khach Vang Lai Order"))
+        .andExpect(jsonPath("$.data.phone").value("0952000002"))
+        .andExpect(jsonPath("$.data.guestToken").isNotEmpty())
+        .andReturn();
+
+    String resStr = guestRes.getResponse().getContentAsString();
+    Long orderId = ((Number) JsonPath.read(resStr, "$.data.id")).longValue();
+    String guestToken = JsonPath.read(resStr, "$.data.guestToken");
+
+    // Missing or invalid guestToken must be rejected
+    mockMvc.perform(get("/api/payments/info/" + orderId))
+        .andExpect(status().isUnauthorized());
+    mockMvc.perform(get("/api/payments/info/" + orderId).param("guestToken", "invalid-token"))
+        .andExpect(status().isUnauthorized());
+
+    // Valid guestToken permits viewing VietQR payment info & status without login
+    mockMvc.perform(get("/api/payments/info/" + orderId).param("guestToken", guestToken))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.orderId").value(orderId))
+        .andExpect(jsonPath("$.qrCode").isNotEmpty());
+
+    mockMvc.perform(get("/api/payments/status/" + orderId).param("guestToken", guestToken))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.paymentStatus").value("PENDING"));
+  }
 }

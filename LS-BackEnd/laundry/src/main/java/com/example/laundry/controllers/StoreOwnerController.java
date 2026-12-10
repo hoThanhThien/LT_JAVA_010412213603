@@ -1,9 +1,11 @@
 package com.example.laundry.controllers;
 
 import com.example.laundry.dto.*;
+import com.example.laundry.models.order.ConsultationStatus;
 import com.example.laundry.models.user.StoreOwner;
 import com.example.laundry.repository.StoreOwnerRepository;
 import com.example.laundry.security.SecurityUtils;
+import com.example.laundry.services.ConsultationService;
 import com.example.laundry.services.EmployeeService;
 import com.example.laundry.services.StoreOwnerService;
 import com.example.laundry.utils.ApiResponse;
@@ -26,6 +28,8 @@ public class StoreOwnerController {
     private StoreOwnerRepository storeOwnerRepository;
   @Autowired
   private EmployeeService employeeService;
+  @Autowired
+  private ConsultationService consultationService;
 
   // Lấy store owner hiện tại
     private StoreOwner getCurrentStoreOwner() {
@@ -332,5 +336,41 @@ public class StoreOwnerController {
         }
         ApiResponse<LaundryShopDTO> responseDTO = storeOwnerService.getLaundryShopByStoreOwner(storeOwner);
         return ResponseEntity.ok(responseDTO);
+    }
+
+    @GetMapping("/consultations")
+    @PreAuthorize("hasRole('STOREOWNER')")
+    public ResponseEntity<PagedResponse<ConsultationResponse>> getConsultations(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        StoreOwner storeOwner = getCurrentStoreOwner();
+        if (storeOwner == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new PagedResponse<>("Không tìm thấy thông tin storeowner", null));
+        }
+        return ResponseEntity.ok(consultationService.getStoreOwnerConsultations(storeOwner, page, size));
+    }
+
+    @PutMapping("/consultations/{id}/status")
+    @PreAuthorize("hasRole('STOREOWNER')")
+    public ResponseEntity<ApiResponse<ConsultationResponse>> updateConsultationStatus(
+            @PathVariable Long id,
+            @RequestParam String status) {
+        StoreOwner storeOwner = getCurrentStoreOwner();
+        if (storeOwner == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new ApiResponse<>("Không tìm thấy thông tin storeowner", null));
+        }
+        ConsultationStatus targetStatus;
+        try {
+            targetStatus = ConsultationStatus.valueOf(status.trim().toUpperCase());
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(new ApiResponse<>("Trạng thái yêu cầu tư vấn không hợp lệ", null));
+        }
+        ApiResponse<ConsultationResponse> response = consultationService.updateStatusByStoreOwner(storeOwner, id, targetStatus);
+        if (response.getData() == null) {
+            return ResponseEntity.badRequest().body(response);
+        }
+        return ResponseEntity.ok(response);
     }
 }

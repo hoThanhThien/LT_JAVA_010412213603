@@ -20,6 +20,7 @@ export const OrderListSchema = z.object({
   createdAt: z.string().datetime(),
   instructions: z.string().nullable().optional(),
   paymentStatus: z.string().optional(),
+  guestOrder: z.boolean().optional(),
 });
 
 export type OrderListType = z.TypeOf<typeof OrderListSchema>;
@@ -59,6 +60,10 @@ export const OrderSchema = z
     orderVolume: z
       .number({ message: "Vui lòng nhập khối lượng" })
       .positive("Khối lượng phải lớn hơn 0"),
+    username: z
+      .string()
+      .trim()
+      .min(1, "Vui lòng nhập họ và tên liên hệ"),
     phone: z
       .string()
       .trim()
@@ -92,6 +97,8 @@ export const OrderResSchema = z
       orderVolume: z.number(),
       createdAt: z.string(),
       instructions: z.string().nullable().optional(),
+      guestOrder: z.boolean().optional(),
+      guestToken: z.string().nullable().optional(),
     }),
     message: z.string(),
   })

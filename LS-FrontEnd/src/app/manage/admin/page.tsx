@@ -6,6 +6,7 @@ import { Card, Col, Row, Statistic, Tag, Table } from "antd";
 import {
   CheckCircle2,
   Package,
+  PhoneCall,
   ShieldUser,
   Store,
   UserRound,
@@ -16,6 +17,7 @@ import shopApiRequests from "@/apiRequests/shop";
 import employeeApiRequests from "@/apiRequests/employee";
 import customerApiRequests from "@/apiRequests/customer";
 import orderApiRequests from "@/apiRequests/order";
+import consultationApiRequests from "@/apiRequests/consultation";
 import { OrderListType } from "@/schemaValidations/order.schema";
 import { formatCurrency } from "@/lib/utils";
 
@@ -28,6 +30,7 @@ export default function AdminPage() {
     customers: 0,
     orders: 0,
     ordersDone: 0,
+    consultations: 0,
   });
   const [recentOrders, setRecentOrders] = useState<OrderListType[]>([]);
 
@@ -36,7 +39,7 @@ export default function AdminPage() {
     async function loadSummary() {
       setLoading(true);
       try {
-        const [soRes, shopRes, empRes, cusRes, ordRes, doneRes] =
+        const [soRes, shopRes, empRes, cusRes, ordRes, doneRes, consultRes] =
           await Promise.all([
             storeOwnerApiRequests.admin(0, 1),
             shopApiRequests.admin(0, 1),
@@ -44,6 +47,7 @@ export default function AdminPage() {
             customerApiRequests.admin(0, 1),
             orderApiRequests.adminOrder(0, 5),
             orderApiRequests.adminOrderDone(0, 1),
+            consultationApiRequests.adminList(0, 1),
           ]);
         if (cancelled) return;
         setCounts({
@@ -53,6 +57,7 @@ export default function AdminPage() {
           customers: cusRes.payload.data?.meta?.totalElements ?? 0,
           orders: ordRes.payload.data?.meta?.totalElements ?? 0,
           ordersDone: doneRes.payload.data?.meta?.totalElements ?? 0,
+          consultations: consultRes.payload.data?.meta?.totalElements ?? 0,
         });
         setRecentOrders(ordRes.payload.data?.result ?? []);
       } catch (error) {
@@ -104,6 +109,12 @@ export default function AdminPage() {
       href: "/manage/admin/order_done",
       icon: <CheckCircle2 className="h-5 w-5 text-green-600" />,
     },
+    {
+      title: "Yêu cầu tư vấn",
+      value: counts.consultations,
+      href: "/manage/admin/consultation",
+      icon: <PhoneCall className="h-5 w-5 text-purple-600" />,
+    },
   ];
 
   return (
@@ -120,7 +131,7 @@ export default function AdminPage() {
 
       <Row gutter={[16, 16]}>
         {cards.map((item) => (
-          <Col key={item.href} xs={24} sm={12} lg={8} xl={4}>
+          <Col key={item.href} xs={24} sm={12} lg={8} xl={6}>
             <Link href={item.href} className="block">
               <Card
                 hoverable
@@ -165,7 +176,16 @@ export default function AdminPage() {
               dataIndex: "id",
               render: (id) => <span className="font-semibold">#{id}</span>,
             },
-            { title: "Khách hàng", dataIndex: "username" },
+            {
+              title: "Khách hàng",
+              dataIndex: "username",
+              render: (username, r) => (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span>{username}</span>
+                  {r.guestOrder && <Tag color="purple">Vãng lai</Tag>}
+                </div>
+              ),
+            },
             { title: "Cửa hàng", dataIndex: "laundryShopName" },
             {
               title: "Dịch vụ",

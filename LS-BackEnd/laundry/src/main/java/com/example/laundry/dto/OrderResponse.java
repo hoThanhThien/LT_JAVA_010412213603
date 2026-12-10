@@ -32,6 +32,8 @@ public class OrderResponse {
     private String instructions;
     private OrderStatus status;
     private PaymentStatus paymentStatus;
+    private String guestToken;
+    private Boolean guestOrder;
 
     public OrderResponse(Long id, String username, OrderStatus orderStatus, Double totalAmount) {
         this.id = id;
@@ -47,13 +49,22 @@ public class OrderResponse {
         OrderResponse response = new OrderResponse();
         response.setId(order.getId());
         if (order.getCustomer() != null) {
-            response.setUsername(order.getCustomer().getUsername());
-            response.setPhone(order.getCustomer().getPhone());
+            String resolvedUsername = (order.getUsername() != null && !order.getUsername().isBlank())
+                    ? order.getUsername()
+                    : order.getCustomer().getUsername();
+            String resolvedPhone = (order.getPhone() != null && !order.getPhone().isBlank())
+                    ? order.getPhone()
+                    : order.getCustomer().getPhone();
+            response.setUsername(resolvedUsername);
+            response.setPhone(resolvedPhone);
             response.setEmail(order.getCustomer().getEmail());
             response.setAddress(order.getAddress() != null ? order.getAddress() : order.getCustomer().getAddress());
+            response.setGuestOrder(false);
         } else {
             response.setUsername(order.getUsername());
+            response.setPhone(order.getPhone());
             response.setAddress(order.getAddress());
+            response.setGuestOrder(true);
         }
         response.setTotalAmount(order.getTotalAmount());
         response.setOrderStatus(order.getOrderStatus());

@@ -152,12 +152,21 @@ public class CustomerServiceImpl implements CustomerService {
         if (customer == null || customer.getId() == null) {
             throw new RuntimeException("Customer not found");
         }
+        Customer existingCustomer = customerRepository.findById(customer.getId())
+                .orElseThrow(() -> new RuntimeException("Customer not found with id: " + customer.getId()));
+        return createOrderInternal(existingCustomer, orderDTO);
+    }
+
+    @Override
+    @Transactional
+    public ApiResponse<OrderResponse> bookGuestService(OrderDTO orderDTO) {
+        return createOrderInternal(null, orderDTO);
+    }
+
+    private ApiResponse<OrderResponse> createOrderInternal(Customer customerId, OrderDTO orderDTO) {
         if (orderDTO == null) {
             return new ApiResponse<>("Thiếu thông tin đơn hàng!");
         }
-        // Kiem tra customer
-        Customer customerId = customerRepository.findById(customer.getId())
-                .orElseThrow(() -> new RuntimeException("Customer not found with id: " + customer.getId()));
         // Load LaundryShop từ database
         LaundryShop laundryShop = null;
         if (orderDTO.getLaundryShop() != null && orderDTO.getLaundryShop().getId() != null) {
@@ -208,36 +217,47 @@ public class CustomerServiceImpl implements CustomerService {
             return new ApiResponse<>("Giá dịch vụ không hợp lệ!");
         }
 
+        String resolvedUsername = (orderDTO.getUsername() != null && !orderDTO.getUsername().isBlank())
+                ? orderDTO.getUsername().trim()
+                : (customerId != null ? customerId.getUsername() : null);
+        if (resolvedUsername == null || resolvedUsername.isBlank()) {
+            return new ApiResponse<>("Vui lòng nhập họ và tên người đặt!");
+        }
+
+        String rawPhone = (orderDTO.getPhone() != null && !orderDTO.getPhone().isBlank())
+                ? orderDTO.getPhone().trim()
+                : (customerId != null ? customerId.getPhone() : null);
+        if (rawPhone == null || rawPhone.isBlank() || !UserValidator.isValidPhone(rawPhone)) {
+            return new ApiResponse<>("Số điện thoại liên hệ không hợp lệ! Phải có đúng 10 chữ số.");
+        }
+
         String resolvedAddress = (orderDTO.getAddress() != null && !orderDTO.getAddress().isBlank())
                 ? orderDTO.getAddress().trim()
-                : customerId.getAddress();
+                : (customerId != null ? customerId.getAddress() : null);
         if (resolvedAddress == null || resolvedAddress.isBlank()) {
             return new ApiResponse<>("Vui lòng nhập địa chỉ giao nhận đơn hàng!");
         }
 
-        boolean customerChanged = false;
-        if (orderDTO.getPhone() != null && !orderDTO.getPhone().isBlank()) {
-            String trimmedPhone = orderDTO.getPhone().trim();
-            if (!UserValidator.isValidPhone(trimmedPhone)) {
-                return new ApiResponse<>("Số điện thoại liên hệ không hợp lệ! Phải có đúng 10 chữ số.");
-            }
+        if (customerId != null) {
+            boolean customerChanged = false;
             if ((customerId.getPhone() == null || customerId.getPhone().isBlank())
-                    && !userRepository.existsByPhone(trimmedPhone)) {
-                customerId.setPhone(trimmedPhone);
+                    && !userRepository.existsByPhone(rawPhone)) {
+                customerId.setPhone(rawPhone);
                 customerChanged = true;
             }
-        }
-        if (customerId.getAddress() == null || customerId.getAddress().isBlank()) {
-            customerId.setAddress(resolvedAddress);
-            customerChanged = true;
-        }
-        if (customerChanged) {
-            customerRepository.save(customerId);
+            if (customerId.getAddress() == null || customerId.getAddress().isBlank()) {
+                customerId.setAddress(resolvedAddress);
+                customerChanged = true;
+            }
+            if (customerChanged) {
+                customerRepository.save(customerId);
+            }
         }
 
         Order order = new Order();
         order.setCustomer(customerId);
-        order.setUsername(customerId.getUsername());
+        order.setUsername(resolvedUsername);
+        order.setPhone(rawPhone);
         order.setLaundryShop(laundryShop);
         order.setServiceCategory(serviceCategory);
         order.setService(service);
@@ -247,6 +267,9 @@ public class CustomerServiceImpl implements CustomerService {
         order.setInstructions(orderDTO.getInstructions());
         order.setImgProduct(orderDTO.getImgProduct());
         order.setAddress(resolvedAddress);
+        if (customerId == null) {
+            order.setGuestToken(java.util.UUID.randomUUID().toString());
+        }
         double totalAmount = BigDecimal.valueOf(orderVolume)
                 .multiply(BigDecimal.valueOf(servicePrice))
                 .setScale(2, RoundingMode.HALF_UP)
@@ -255,6 +278,9 @@ public class CustomerServiceImpl implements CustomerService {
 
         Order savedOrder = orderService.save(order);
         OrderResponse responseDTO = OrderResponse.from(savedOrder);
+        if (customerId == null) {
+            responseDTO.setGuestToken(savedOrder.getGuestToken());
+        }
 
         return new ApiResponse<>("Bạn đã tạo đơn giặt hàng thành công. Vui lòng chú ý thông báo của chúng tôi!", responseDTO);
     }

@@ -14,6 +14,17 @@ export const useOrderMutation = () => {
     mutationFn: orderApiRequests.customerOrder,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["customer-orders"] });
+      queryClient.invalidateQueries({ queryKey: ["customer-orders-mobile"] });
+      queryClient.invalidateQueries({ queryKey: ["order-admin"] });
+    },
+  });
+};
+
+export const useGuestOrderMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: orderApiRequests.guestOrder,
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["order-admin"] });
     },
   });

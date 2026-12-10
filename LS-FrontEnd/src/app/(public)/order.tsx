@@ -20,7 +20,7 @@ import {
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Label } from "@/components/ui/label";
-import { Clock, MapPin, Phone, Sparkles, Upload } from "lucide-react";
+import { Clock, MapPin, Phone, Sparkles, Upload, User } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { OrderSchema, OrderType } from "@/schemaValidations/order.schema";
@@ -29,7 +29,7 @@ import {
   useShops,
   useShopServices,
 } from "@/queries/useShop";
-import { useOrderMutation } from "@/queries/useOrder";
+import { useGuestOrderMutation, useOrderMutation } from "@/queries/useOrder";
 import { useAccountMe } from "@/queries/useAccount";
 import { toast } from "react-toastify";
 import {
@@ -50,9 +50,11 @@ export default function Order() {
   const {
     openOrder,
     setOpenOrder,
+    setOpenAuth,
     isAuth,
     preferredCategory,
     preferredService,
+    draftName,
     draftPhone,
     clearBookingPreset,
   } = useAuthStore();
@@ -63,9 +65,7 @@ export default function Order() {
 
   const router = useRouter();
 
-  const { data: shopsData, isLoading: isLoadingShops } = useShops(
-    isAuth && openOrder
-  );
+  const { data: shopsData, isLoading: isLoadingShops } = useShops(openOrder);
   const allShops = shopsData?.payload.data ?? [];
   const effectiveShopId = shopId > 0 ? shopId : (allShops[0]?.id ?? 0);
 
@@ -90,9 +90,13 @@ export default function Order() {
 
   const { data: meData } = useAccountMe(isAuth && openOrder);
   const account = meData?.payload?.data?.account;
-  const isNonCustomer = Boolean(account?.role && account.role !== "Customer");
+  const isNonCustomer = Boolean(
+    isAuth && account?.role && account.role !== "Customer"
+  );
 
   const orderMutation = useOrderMutation();
+  const guestOrderMutation = useGuestOrderMutation();
+  const isSubmitting = orderMutation.isPending || guestOrderMutation.isPending;
 
   const form = useForm<OrderType>({
     resolver: zodResolver(OrderSchema),
@@ -101,6 +105,7 @@ export default function Order() {
       serviceCategory: { id: 0 },
       service: { id: 0 },
       orderVolume: 1,
+      username: "",
       phone: "",
       address: "",
       instructions: "",
@@ -152,17 +157,30 @@ export default function Order() {
     }
   }, [openOrder, effectiveService, form]);
 
-  // Điền sẵn số điện thoại & địa chỉ từ form nhanh hoặc hồ sơ tài khoản
+  // Điền sẵn họ tên, số điện thoại & địa chỉ từ form nhanh hoặc hồ sơ tài khoản
   useEffect(() => {
     if (!openOrder) return;
-    const phonePreset = draftPhone || account?.phone || "";
+    const namePreset = draftName || (isAuth ? (account?.username ?? "") : "");
+    if (namePreset && !form.getValues("username")) {
+      form.setValue("username", namePreset);
+    }
+    const phonePreset = draftPhone || (isAuth ? (account?.phone ?? "") : "");
     if (phonePreset && !form.getValues("phone")) {
       form.setValue("phone", phonePreset);
     }
-    if (account?.address && !form.getValues("address")) {
+    if (isAuth && account?.address && !form.getValues("address")) {
       form.setValue("address", account.address);
     }
-  }, [openOrder, draftPhone, account?.phone, account?.address, form]);
+  }, [
+    openOrder,
+    isAuth,
+    draftName,
+    draftPhone,
+    account?.username,
+    account?.phone,
+    account?.address,
+    form,
+  ]);
 
   const selectedServiceObj = effectiveService;
   const volume = watchedVolume || 0;
@@ -198,6 +216,7 @@ export default function Order() {
       serviceCategory: { id: 0 },
       service: { id: 0 },
       orderVolume: 1,
+      username: "",
       phone: "",
       address: "",
       instructions: "",
@@ -221,9 +240,12 @@ export default function Order() {
   }, [openOrder]);
 
   const onSubmit = async (values: OrderType) => {
-    if (orderMutation.isPending || isNonCustomer) return;
+    if (isSubmitting || isNonCustomer) return;
     try {
-      const result = await orderMutation.mutateAsync(values);
+      const result = isAuth
+        ? await orderMutation.mutateAsync(values)
+        : await guestOrderMutation.mutateAsync(values);
+      const created = result.payload.data;
       handleClose();
       toast.success(result.payload.message, {
         position: "bottom-left",
@@ -231,7 +253,10 @@ export default function Order() {
         hideProgressBar: false,
         closeOnClick: false,
       });
-      router.push(`/thanh-toan?orderId=${result.payload.data.id}`);
+      const paymentUrl = created.guestToken
+        ? `/thanh-toan?orderId=${created.id}&guestToken=${encodeURIComponent(created.guestToken)}`
+        : `/thanh-toan?orderId=${created.id}`;
+      router.push(paymentUrl);
     } catch (error) {
       handleErrorApi({ error, setError: form.setError });
     }
@@ -252,7 +277,7 @@ export default function Order() {
         className="border-none w-[calc(100vw-1.5rem)] sm:w-full max-w-lg sm:max-w-xl md:max-w-2xl p-0 flex flex-col max-h-[min(90dvh,760px)] overflow-hidden rounded-2xl sm:rounded-[24px]"
         aria-describedby={undefined}
         onInteractOutside={(e) => {
-          if (orderMutation.isPending) e.preventDefault();
+          if (isSubmitting) e.preventDefault();
         }}
       >
         <div className="shrink-0 bg-[#111111] pl-4 pr-14 py-3.5 sm:pl-6 sm:pr-16 sm:py-4 text-white">
@@ -270,6 +295,30 @@ export default function Order() {
         </div>
 
         <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
+          {!isAuth ? (
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-xs text-zinc-700">
+              <span>
+                Đặt lịch nhanh với tư cách <strong>khách vãng lai</strong>{" "}
+                (không cần đăng nhập).
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setOpenOrder(false);
+                  setOpenAuth(true);
+                }}
+                className="cursor-pointer font-bold text-amber-700 hover:underline"
+              >
+                Đăng nhập để lưu lịch sử
+              </button>
+            </div>
+          ) : !isNonCustomer ? (
+            <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2 text-xs text-zinc-700">
+              Thông tin liên hệ được điền sẵn từ tài khoản của bạn — chỉnh sửa
+              bên dưới nếu muốn đặt hộ hoặc đổi địa chỉ.
+            </div>
+          ) : null}
+
           <Form {...form}>
             <form
               className="space-y-3.5"
@@ -502,6 +551,26 @@ export default function Order() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
+                  name="username"
+                  render={({ field }) => (
+                    <FormItem className="min-w-0">
+                      <Label className="inline-flex items-center gap-1.5 font-semibold">
+                        <User className="h-3.5 w-3.5 text-gray-500" />
+                        Họ và tên liên hệ
+                      </Label>
+                      <input
+                        type="text"
+                        placeholder="Trần Văn A"
+                        className="block w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#ffbb00] focus:ring-2 focus:ring-[#ffbb00]/30 focus:outline-none"
+                        {...field}
+                      />
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
                   name="phone"
                   render={({ field }) => (
                     <FormItem className="min-w-0">
@@ -519,27 +588,27 @@ export default function Order() {
                     </FormItem>
                   )}
                 />
-
-                <FormField
-                  control={form.control}
-                  name="address"
-                  render={({ field }) => (
-                    <FormItem className="min-w-0">
-                      <Label className="inline-flex items-center gap-1.5 font-semibold">
-                        <MapPin className="h-3.5 w-3.5 text-gray-500" />
-                        Địa chỉ giao nhận
-                      </Label>
-                      <input
-                        type="text"
-                        placeholder="Số nhà, đường, quận/huyện"
-                        className="block w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#ffbb00] focus:ring-2 focus:ring-[#ffbb00]/30 focus:outline-none"
-                        {...field}
-                      />
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
               </div>
+
+              <FormField
+                control={form.control}
+                name="address"
+                render={({ field }) => (
+                  <FormItem className="min-w-0">
+                    <Label className="inline-flex items-center gap-1.5 font-semibold">
+                      <MapPin className="h-3.5 w-3.5 text-gray-500" />
+                      Địa chỉ giao nhận
+                    </Label>
+                    <input
+                      type="text"
+                      placeholder="Số nhà, đường, quận/huyện"
+                      className="block w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#ffbb00] focus:ring-2 focus:ring-[#ffbb00]/30 focus:outline-none"
+                      {...field}
+                    />
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
               <FormField
                 control={form.control}
@@ -604,7 +673,8 @@ export default function Order() {
 
               {isNonCustomer && (
                 <p className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-sm text-amber-800">
-                  Chỉ tài khoản Khách hàng mới có thể đặt lịch dịch vụ.
+                  Chỉ tài khoản Khách hàng hoặc Khách vãng lai mới có thể đặt
+                  lịch dịch vụ.
                 </p>
               )}
 
@@ -618,10 +688,10 @@ export default function Order() {
                 </button>
                 <button
                   type="submit"
-                  disabled={orderMutation.isPending || isNonCustomer}
+                  disabled={isSubmitting || isNonCustomer}
                   className="w-full flex-1 cursor-pointer flex justify-center rounded-[28px] bg-main px-5 py-2.5 sm:py-3 text-sm sm:text-base font-bold text-black shadow-xs hover:bg-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {orderMutation.isPending
+                  {isSubmitting
                     ? "Đang tạo đơn hàng..."
                     : "Xác nhận đặt lịch & Thanh toán"}
                 </button>

@@ -3,6 +3,7 @@ import { create } from "zustand";
 interface BookingPreset {
   category?: string;
   service?: string;
+  name?: string;
   phone?: string;
 }
 
@@ -19,6 +20,7 @@ interface AuthState {
   setOpenPay: (value: boolean) => void;
   preferredCategory: string;
   preferredService: string;
+  draftName: string;
   draftPhone: string;
   setBookingPreset: (preset: BookingPreset) => void;
   clearBookingPreset: () => void;
@@ -37,6 +39,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   setOpenPay: (value: boolean) => set({ openPay: value }),
   preferredCategory: "",
   preferredService: "",
+  draftName: "",
   draftPhone: "",
   setBookingPreset: (preset: BookingPreset) =>
     set((state) => ({
@@ -44,8 +47,14 @@ export const useAuthStore = create<AuthState>((set) => ({
         preset.category !== undefined ? preset.category : state.preferredCategory,
       preferredService:
         preset.service !== undefined ? preset.service : state.preferredService,
+      draftName: preset.name !== undefined ? preset.name : state.draftName,
       draftPhone: preset.phone !== undefined ? preset.phone : state.draftPhone,
     })),
   clearBookingPreset: () =>
-    set({ preferredCategory: "", preferredService: "", draftPhone: "" }),
+    set({
+      preferredCategory: "",
+      preferredService: "",
+      draftName: "",
+      draftPhone: "",
+    }),
 }));

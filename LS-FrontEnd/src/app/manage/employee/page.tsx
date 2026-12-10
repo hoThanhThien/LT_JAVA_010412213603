@@ -75,6 +75,12 @@ export default function EmployeeOrder() {
     {
       title: "Họ tên",
       dataIndex: "username",
+      render: (_, entity) => (
+        <div className="inline-flex flex-wrap items-center gap-1.5">
+          <span>{entity.username}</span>
+          {entity.guestOrder && <Tag color="purple">Vãng lai</Tag>}
+        </div>
+      ),
     },
     {
       title: "Số điện thoại",

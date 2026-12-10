@@ -23,6 +23,9 @@ const orderApiRequests = {
       baseUrl: "",
     }),
 
+  guestOrder: (body: OrderType) =>
+    http.post<OrderResType>("public/orders/create", body),
+
   adminOrder: (page: number, size: number) =>
     http.get<OrderListResType>(`admin/orders?page=${page}&size=${size}`),
 

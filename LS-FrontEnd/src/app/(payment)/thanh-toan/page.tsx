@@ -27,6 +27,7 @@ function ThanhToan() {
   const params = useSearchParams();
 
   const orderIdParam = params.get("orderId");
+  const guestToken = params.get("guestToken") ?? undefined;
   const parsedId = orderIdParam ? Number(orderIdParam) : NaN;
   const isValidOrderId = Number.isInteger(parsedId) && parsedId > 0;
 
@@ -49,7 +50,7 @@ function ThanhToan() {
         if (!hasLoaded) {
           setLoading(true);
         }
-        const result = await paymentApiRequests.get(parsedId);
+        const result = await paymentApiRequests.get(parsedId, guestToken);
         if (cancelled) return false;
         setErrorMessage(null);
         setPaymentData(result.payload);
@@ -100,13 +101,13 @@ function ThanhToan() {
       cancelled = true;
       clearInterval(intervalId);
     };
-  }, [isValidOrderId, parsedId]);
+  }, [isValidOrderId, parsedId, guestToken]);
 
   const handleManualCheck = useCallback(async () => {
     if (!isValidOrderId || checking) return;
     setChecking(true);
     try {
-      const result = await paymentApiRequests.get(parsedId);
+      const result = await paymentApiRequests.get(parsedId, guestToken);
       setErrorMessage(null);
       setPaymentData(result.payload);
       if (result.payload.paymentStatus === "PAID") {
@@ -128,7 +129,7 @@ function ThanhToan() {
     } finally {
       setChecking(false);
     }
-  }, [checking, isValidOrderId, parsedId]);
+  }, [checking, isValidOrderId, parsedId, guestToken]);
 
   const handleCopy = async (label: string, value: string) => {
     try {

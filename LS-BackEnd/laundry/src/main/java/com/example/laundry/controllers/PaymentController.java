@@ -15,16 +15,21 @@ public class PaymentController {
     private final PaymentService paymentService;
 
     @GetMapping("/info/{orderId}")
-    public ResponseEntity<PaymentResponse> getPaymentInfo(@PathVariable Long orderId) {
+    public ResponseEntity<PaymentResponse> getPaymentInfo(
+            @PathVariable Long orderId,
+            @RequestParam(required = false) String guestToken) {
         PaymentRequest paymentRequest = new PaymentRequest();
         paymentRequest.setOrderId(orderId);
+        paymentRequest.setGuestToken(guestToken);
 
         return ResponseEntity.ok(paymentService.getPaymentInfo(paymentRequest));
     }
 
     @GetMapping("/status/{orderId}")
-    public ResponseEntity<ApiResponse<Object>> checkPaymentStatus(@PathVariable Long orderId) {
-        return ResponseEntity.ok(paymentService.checkPaymentStatus(orderId));
+    public ResponseEntity<ApiResponse<Object>> checkPaymentStatus(
+            @PathVariable Long orderId,
+            @RequestParam(required = false) String guestToken) {
+        return ResponseEntity.ok(paymentService.checkPaymentStatus(orderId, guestToken));
     }
 
 //    @GetMapping("/verify/{orderId}")

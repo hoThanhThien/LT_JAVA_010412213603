@@ -25,6 +25,13 @@ public class Order {
 
     @Column(name = "username")
     private String username;
+
+    @Column(name = "phone", length = 20)
+    private String phone;
+
+    @Column(name = "guest_token", length = 64)
+    private String guestToken;
+
     @Column
     private Double totalAmount;
 

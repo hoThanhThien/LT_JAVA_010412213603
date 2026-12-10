@@ -26,6 +26,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -71,7 +73,23 @@ public class PaymentServiceImpl implements PaymentService {
     @Value("${casso.api-key:}")
     private String cassoApiKey;
 
-    private void verifyOrderAccess(Order order) {
+    private boolean isValidGuestToken(Order order, String guestToken) {
+        if (order == null || order.getCustomer() != null
+                || order.getGuestToken() == null || order.getGuestToken().isBlank()
+                || guestToken == null || guestToken.isBlank()) {
+            return false;
+        }
+        return MessageDigest.isEqual(
+                guestToken.trim().getBytes(StandardCharsets.UTF_8),
+                order.getGuestToken().getBytes(StandardCharsets.UTF_8)
+        );
+    }
+
+    private void verifyOrderAccess(Order order, String guestToken) {
+        if (isValidGuestToken(order, guestToken)) {
+            return;
+        }
+
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !authentication.isAuthenticated()
                 || "anonymousUser".equals(authentication.getName())) {
@@ -128,7 +146,7 @@ public class PaymentServiceImpl implements PaymentService {
         Order order = orderRepository.findById(paymentRequest.getOrderId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy đơn hàng!!!"));
 
-        verifyOrderAccess(order);
+        verifyOrderAccess(order, paymentRequest.getGuestToken());
 
         // Tạo mã qr
         String transferContent = "LAUNDRY" + order.getId();
@@ -150,6 +168,11 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     public ApiResponse<Object> checkPaymentStatus(Long orderId) {
+        return checkPaymentStatus(orderId, null);
+    }
+
+    @Override
+    public ApiResponse<Object> checkPaymentStatus(Long orderId, String guestToken) {
         Optional<Order> orderOptional = orderRepository.findById(orderId);
 
         if (orderOptional.isEmpty()) {
@@ -157,7 +180,7 @@ public class PaymentServiceImpl implements PaymentService {
         }
 
         Order order = orderOptional.get();
-        verifyOrderAccess(order);
+        verifyOrderAccess(order, guestToken);
 
         return new ApiResponse<>("Lấy trạng thái thanh toán thành công", createPaymentStatusResponse(order));
     }
