@@ -1,5 +1,7 @@
 import http from "@/lib/http";
 import {
+  BankStatementQueryData,
+  BankStatementSyncData,
   BankSyncResultResType,
   DeeplinkAppType,
   DeeplinkInfoType,
@@ -88,6 +90,37 @@ const paymentApiRequests = {
     amount?: number;
     description?: string;
   }) => http.post<BankSyncResultResType>(`admin/payments/bank-sync`, body ?? {}),
+
+  bankStatement: (
+    params: {
+      accountId?: string;
+      accountNumber?: string;
+      fromDate?: string;
+      toDate?: string;
+    },
+    signal?: AbortSignal
+  ) => {
+    const qs = new URLSearchParams();
+    if (params.accountId) qs.set("accountId", params.accountId);
+    if (params.accountNumber) qs.set("accountNumber", params.accountNumber);
+    if (params.fromDate) qs.set("fromDate", params.fromDate);
+    if (params.toDate) qs.set("toDate", params.toDate);
+    const queryStr = qs.toString();
+    return http.get<{ message: string; data: BankStatementQueryData }>(
+      `admin/bank-transactions${queryStr ? `?${queryStr}` : ""}`,
+      { signal }
+    );
+  },
+
+  bankStatementSync: (body: {
+    accountId: string;
+    fromDate: string;
+    toDate: string;
+  }) =>
+    http.post<{ message: string; data: BankStatementSyncData }>(
+      `admin/bank-transactions/sync`,
+      body
+    ),
 };
 
 export default paymentApiRequests;

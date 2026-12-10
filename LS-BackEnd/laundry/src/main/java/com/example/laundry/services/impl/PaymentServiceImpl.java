@@ -640,29 +640,35 @@ public class PaymentServiceImpl implements PaymentService {
         return allTransactions;
     }
 
-    private boolean isMatchingTransaction(CassoClient.CassoTransaction transaction, String transferContent,
-            Double requiredAmount) {
-        if (transaction == null || transferContent == null || transferContent.isBlank()
-                || requiredAmount == null || transaction.getAmount() == null) {
+    private boolean matchesTransferCodeAndAmount(
+            String description,
+            Double amount,
+            String transferContent,
+            Double requiredAmount
+    ) {
+        if (description == null || transferContent == null || transferContent.isBlank()
+                || requiredAmount == null || amount == null) {
             return false;
         }
 
         // Kiểm tra mã đơn hàng với ranh giới chữ-số chặt ở cả hai đầu (tránh LAUNDRY1 khớp LAUNDRY10 hoặc LAUNDRY1A)
-        String description = transaction.getDescription();
-        if (description == null) {
-            return false;
-        }
         Pattern codePattern = Pattern.compile("(?i)(?<![a-z0-9])" + Pattern.quote(transferContent.trim()) + "(?![a-z0-9])");
         if (!codePattern.matcher(description).find()) {
             return false;
         }
 
         // Kiểm tra số tiền bằng BigDecimal để tránh sai số dấu phẩy động
-        java.math.BigDecimal paidAmount = java.math.BigDecimal.valueOf(transaction.getAmount())
+        java.math.BigDecimal paidAmount = java.math.BigDecimal.valueOf(amount)
                 .setScale(2, java.math.RoundingMode.HALF_UP);
         java.math.BigDecimal expectedAmount = java.math.BigDecimal.valueOf(requiredAmount)
                 .setScale(2, java.math.RoundingMode.HALF_UP);
-        if (paidAmount.compareTo(expectedAmount) < 0) {
+        return paidAmount.compareTo(expectedAmount) >= 0;
+    }
+
+    private boolean isMatchingTransaction(CassoClient.CassoTransaction transaction, String transferContent,
+            Double requiredAmount) {
+        if (transaction == null || !matchesTransferCodeAndAmount(
+                transaction.getDescription(), transaction.getAmount(), transferContent, requiredAmount)) {
             return false;
         }
 
@@ -674,6 +680,66 @@ public class PaymentServiceImpl implements PaymentService {
         }
 
         return true;
+    }
+
+    @Override
+    public List<Long> reconcileCreditTransactions(
+            List<CreditTransactionCandidate> candidates,
+            String paymentMethod,
+            String confirmedBy,
+            String note
+    ) {
+        if (candidates == null || candidates.isEmpty()) {
+            return List.of();
+        }
+        List<Order> pendingOrders = orderRepository.findByPaymentStatus(PaymentStatus.PENDING);
+        if (pendingOrders.isEmpty()) {
+            return List.of();
+        }
+
+        Set<String> claimedTxIds = new HashSet<>();
+        List<Long> settledOrderIds = new ArrayList<>();
+        java.time.ZoneId vnZone = java.time.ZoneId.of("Asia/Ho_Chi_Minh");
+
+        for (Order order : pendingOrders) {
+            String transferContent = "LAUNDRY" + order.getId();
+            String orderCreatedDateVn = order.getCreatedAt() != null
+                    ? order.getCreatedAt().toInstant().atZone(vnZone).toLocalDate().toString()
+                    : null;
+
+            for (CreditTransactionCandidate tx : candidates) {
+                if (tx == null || tx.amount() == null || tx.amount() <= 0) {
+                    continue;
+                }
+                if (!matchesTransferCodeAndAmount(tx.description(), tx.amount(), transferContent, order.getTotalAmount())) {
+                    continue;
+                }
+                if (orderCreatedDateVn != null && tx.transactionDate() != null
+                        && !tx.transactionDate().isBlank()
+                        && tx.transactionDate().compareTo(orderCreatedDateVn) < 0) {
+                    continue;
+                }
+
+                String externalTxId = (tx.externalTransactionId() != null && !tx.externalTransactionId().isBlank())
+                        ? tx.externalTransactionId().trim()
+                        : null;
+                if (externalTxId != null && (claimedTxIds.contains(externalTxId)
+                        || paymentRepository.existsByExternalTransactionId(externalTxId))) {
+                    continue;
+                }
+
+                Boolean settled = transactionTemplate.execute(status ->
+                        settleOrderPayment(order, externalTxId, paymentMethod, confirmedBy, note));
+                if (Boolean.TRUE.equals(settled)) {
+                    if (externalTxId != null) {
+                        claimedTxIds.add(externalTxId);
+                    }
+                    settledOrderIds.add(order.getId());
+                    break;
+                }
+            }
+        }
+        return settledOrderIds;
     }
 
     private Map<String, Object> createPaymentStatusResponse(Order order) {

@@ -127,6 +127,21 @@ class SecurityAndServiceRegressionTests {
   @Autowired
   private com.example.laundry.repository.OrderStatusHistoryRepository orderStatusHistoryRepository;
 
+  @Autowired
+  private com.example.laundry.repository.BankTransactionRepository bankTransactionRepository;
+
+  @Autowired
+  private com.example.laundry.repository.BankConnectionStateRepository bankConnectionStateRepository;
+
+  @Autowired
+  private com.example.laundry.repository.BankSyncRunRepository bankSyncRunRepository;
+
+  @Autowired
+  private com.example.laundry.config.CassoOpenProperties cassoOpenProperties;
+
+  @Autowired
+  private com.example.laundry.client.CassoOpenPlatformClient cassoOpenPlatformClient;
+
   private MockMvc mockMvc;
 
   @BeforeEach
@@ -1801,5 +1816,336 @@ class SecurityAndServiceRegressionTests {
         Mockito.eq("https://openapi.casso.vn/oauth/token"),
         Mockito.any(),
         Mockito.eq(com.example.laundry.client.CassoOpenPlatformClient.TokenResponse.class));
+  }
+
+  @Test
+  void cassoAccountConfigPairingGroupsMultiAccountConnectionsAndPreservesEmptyAndDedups() {
+    var props = new com.example.laundry.config.CassoOpenProperties();
+    props.setAccounts("0123456789, 9876543210, 1122334455, 0123456789, ");
+    props.setAccountsId("acct_a, acct_a, acct_b, acct_a, acct_c");
+
+    var client = new com.example.laundry.client.CassoOpenPlatformClient(
+        Mockito.mock(org.springframework.web.client.RestTemplate.class), props);
+
+    var parsed = client.parseConfiguredAccounts();
+    assertNull(parsed.configWarning());
+    assertEquals(4, parsed.accounts().size());
+    assertEquals("0123456789", parsed.accounts().get(0).accountNumber());
+    assertEquals("9876543210", parsed.accounts().get(1).accountNumber());
+    assertEquals("1122334455", parsed.accounts().get(2).accountNumber());
+    assertEquals("", parsed.accounts().get(3).accountNumber());
+    assertEquals("acct_c", parsed.accounts().get(3).accountId());
+
+    assertEquals(3, parsed.connections().size());
+    assertEquals("acct_a", parsed.connections().get(0).accountId());
+    assertEquals(java.util.List.of("0123456789", "9876543210"), parsed.connections().get(0).accountNumbers());
+    assertEquals("acct_b", parsed.connections().get(1).accountId());
+    assertEquals(java.util.List.of("1122334455"), parsed.connections().get(1).accountNumbers());
+    assertEquals("acct_c", parsed.connections().get(2).accountId());
+    assertEquals(java.util.List.of(), parsed.connections().get(2).accountNumbers());
+
+    // Mismatched element counts produce warning while still pairing overlapping elements
+    props.setAccounts("0123456789,9876543210");
+    props.setAccountsId("acct_a");
+    var mismatchParsed = client.parseConfiguredAccounts();
+    assertEquals("CASSO_ACCOUNTS và CASSO_ACCOUNTS_ID phải có cùng số phần tử", mismatchParsed.configWarning());
+    assertEquals(1, mismatchParsed.accounts().size());
+  }
+
+  @Test
+  void transactionsV3SyncDeduplicatesEnforcesCooldownReclaimsInvalidGrantAndReconcilesOrders() throws Exception {
+    bankSyncRunRepository.deleteAll();
+    bankConnectionStateRepository.deleteAll();
+    bankTransactionRepository.deleteAll();
+
+    String uniq = String.format("%05d", Math.abs(System.nanoTime() % 100000L));
+    String adminPhone = "09391" + uniq;
+    String ownerPhone = "09392" + uniq;
+    String custPhone = "09393" + uniq;
+
+    Admin admin = new Admin("Tx Admin", passwordEncoder.encode("secret123"), "v3admin" + uniq + "@test.local", adminPhone, "HCMC", Roles.Admin);
+    adminRepository.save(admin);
+    StoreOwner owner = createOwnerWithShop(ownerPhone, "Tx Shop " + uniq);
+    LaundryShop shop = laundryShopRepository.findByStoreOwner(owner);
+    Customer customer = new Customer("Tx Cust", passwordEncoder.encode("secret123"), "v3cust" + uniq + "@test.local", custPhone, "HCMC", Roles.Customer);
+    customerRepository.save(customer);
+
+    ServiceCategoryDTO catDto = new ServiceCategoryDTO();
+    catDto.setName("Cat Tx V3");
+    catDto.setImageDesc("img");
+    catDto.setDescription("Desc");
+    Long catId = storeOwnerService.createServiceCategory(owner, catDto).getData().getId();
+    ServiceDTO svcDto = new ServiceDTO();
+    svcDto.setCategoryId(catId);
+    svcDto.setName("Svc Tx V3");
+    svcDto.setDescription("Desc");
+    svcDto.setEstimatedTime("12h");
+    svcDto.setPrice(50000.0);
+    svcDto.setImageDesc("img");
+    Long svcId = storeOwnerService.createService(owner, svcDto).getData().getId();
+
+    String adminToken = loginAndExtractToken(adminPhone, "secret123", "accessToken");
+    String ownerToken = loginAndExtractToken(ownerPhone, "secret123", "accessToken");
+    String custToken = loginAndExtractToken(custPhone, "secret123", "accessToken");
+
+    String orderBody = String.format(
+        "{\"laundryShop\":{\"id\":%d},\"serviceCategory\":{\"id\":%d},\"service\":{\"id\":%d},\"orderVolume\":1.0,\"username\":\"Tx Cust\",\"phone\":\"%s\",\"address\":\"Q1\",\"instructions\":\"\",\"imgProduct\":\"\"}",
+        shop.getId(), catId, svcId, custPhone);
+    Long pendingOrderId = ((Number) JsonPath.read(mockMvc.perform(post("/customer/orders/create")
+            .header(HttpHeaders.AUTHORIZATION, "Bearer " + custToken)
+            .contentType(MediaType.APPLICATION_JSON).content(orderBody))
+        .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(), "$.data.id")).longValue();
+
+    // Non-admin roles cannot access Admin Bank Statement endpoints
+    mockMvc.perform(get("/admin/bank-transactions").header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken))
+        .andExpect(status().isForbidden());
+    mockMvc.perform(get("/admin/bank-transactions").header(HttpHeaders.AUTHORIZATION, "Bearer " + custToken))
+        .andExpect(status().isForbidden());
+
+    Object targetClient = AopTestUtils.getTargetObject(cassoOpenPlatformClient);
+    Object originalRest = ReflectionTestUtils.getField(targetClient, "restTemplate");
+    String origBaseUrl = cassoOpenProperties.getBaseUrl();
+    String origAppId = cassoOpenProperties.getAppId();
+    String origSecret = cassoOpenProperties.getAppSecret();
+    String origAccounts = cassoOpenProperties.getAccounts();
+    String origAccountsId = cassoOpenProperties.getAccountsId();
+
+    var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+    String todayStr = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh")).toString();
+    String fromStr = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh")).minusDays(7).toString();
+
+    try {
+      cassoOpenProperties.setBaseUrl("https://openapi.casso.vn");
+      cassoOpenProperties.setAppId("app_test_v3");
+      cassoOpenProperties.setAppSecret("secret_v3_do_not_leak");
+      cassoOpenProperties.setAccounts("0375227764,9999888877");
+      cassoOpenProperties.setAccountsId("acct_conn1,acct_conn1");
+      ReflectionTestUtils.setField(targetClient, "connectionTokens", new java.util.concurrent.ConcurrentHashMap<String, String>());
+      ((java.util.concurrent.atomic.AtomicReference<?>) ReflectionTestUtils.getField(targetClient, "cachedToken")).set(null);
+
+      org.springframework.web.client.RestTemplate mockRest = Mockito.mock(org.springframework.web.client.RestTemplate.class);
+      ReflectionTestUtils.setField(targetClient, "restTemplate", mockRest);
+
+      // 1) Initial GET must ONLY read DB and must NOT touch Casso HTTP API
+      mockMvc.perform(get("/admin/bank-transactions")
+              .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.data.allConfiguredAccounts.length()").value(2))
+          .andExpect(jsonPath("$.data.allConfiguredAccounts[0].accountNumber").value("0375227764"))
+          .andExpect(jsonPath("$.data.allConfiguredAccounts[1].accountNumber").value("9999888877"))
+          .andExpect(jsonPath("$.data.stored.count").value(0))
+          .andExpect(jsonPath("$.data.retryAfterSeconds").value(0));
+      Mockito.verifyNoInteractions(mockRest);
+
+      // Prepare OAuth token + claim + Transactions responses
+      var oauthToken = new com.example.laundry.client.CassoOpenPlatformClient.TokenResponse();
+      oauthToken.setAccessToken("oauth_jwt_v3");
+      oauthToken.setExpiresIn(900);
+      Mockito.when(mockRest.postForEntity(
+              Mockito.eq("https://openapi.casso.vn/oauth/token"),
+              Mockito.any(),
+              Mockito.eq(com.example.laundry.client.CassoOpenPlatformClient.TokenResponse.class)))
+          .thenReturn(org.springframework.http.ResponseEntity.ok(oauthToken));
+
+      var claimNode1 = mapper.readTree("{\"results\":[{\"account_id\":\"acct_conn1\",\"ok\":true,\"access_token\":\"pt_secret_1\"}]}");
+      var claimNode2 = mapper.readTree("{\"results\":[{\"account_id\":\"acct_conn1\",\"ok\":true,\"access_token\":\"pt_secret_2\"}]}");
+      Mockito.when(mockRest.postForObject(
+              Mockito.eq("https://openapi.casso.vn/transactions/v1/grant/claim"),
+              Mockito.any(),
+              Mockito.eq(com.fasterxml.jackson.databind.JsonNode.class)))
+          .thenReturn(claimNode1)
+          .thenReturn(claimNode2);
+
+      String txPayloadJson = String.format("""
+          {
+            "accounts": [
+              {"accountNumber": "0375227764", "accountName": "HO THANH THIEN"},
+              {"accountNumber": "9999888877", "accountName": "TK PHU DEMO"}
+            ],
+            "transactions": [
+              {
+                "accountNumber": "0375227764",
+                "transactionDate": "%s",
+                "transactionDateTime": "%sT10:00:00+07:00",
+                "amount": 50000,
+                "reference": "FT-ORDER-%d",
+                "description": "CK LAUNDRY%d test",
+                "runningBalance": 150000
+              },
+              {
+                "accountNumber": "0375227764",
+                "transactionDate": "%s",
+                "transactionDateTime": "%sT10:00:00+07:00",
+                "amount": 50000,
+                "reference": "FT-ORDER-%d",
+                "description": "CK LAUNDRY%d test",
+                "runningBalance": 150000
+              },
+              {
+                "accountNumber": "0375227764",
+                "transactionDate": "%s",
+                "transactionDateTime": "%sT10:15:00+07:00",
+                "amount": -20000,
+                "reference": "FT-DEBIT-1",
+                "description": "Phi dich vu",
+                "runningBalance": 130000
+              },
+              {
+                "accountNumber": "9999888877",
+                "transactionDate": "%s",
+                "transactionDateTime": "%sT11:00:00+07:00",
+                "amount": 300000,
+                "description": "Thu tien TK phu"
+              }
+            ]
+          }
+          """, todayStr, todayStr, pendingOrderId, pendingOrderId, todayStr, todayStr, pendingOrderId, pendingOrderId, todayStr, todayStr, todayStr, todayStr);
+      var txJsonNode = mapper.readTree(txPayloadJson);
+
+      var invalidGrantEx = org.springframework.web.client.HttpClientErrorException.create(
+          org.springframework.http.HttpStatus.BAD_REQUEST,
+          "Bad Request",
+          org.springframework.http.HttpHeaders.EMPTY,
+          "{\"error\":{\"errorCode\":\"INVALID_GRANT\",\"errorMessage\":\"Token grant revoked\"}}".getBytes(java.nio.charset.StandardCharsets.UTF_8),
+          java.nio.charset.StandardCharsets.UTF_8);
+
+      var identityReqEx = org.springframework.web.client.HttpClientErrorException.create(
+          org.springframework.http.HttpStatus.FORBIDDEN,
+          "Forbidden",
+          org.springframework.http.HttpHeaders.EMPTY,
+          "{\"error\":{\"errorCode\":\"IDENTITY_REQUIRED\",\"errorMessage\":\"Pending KYC\"}}".getBytes(java.nio.charset.StandardCharsets.UTF_8),
+          java.nio.charset.StandardCharsets.UTF_8);
+
+      Mockito.when(mockRest.exchange(
+              Mockito.argThat((java.net.URI u) -> u != null && u.toString().contains("/transactions/v1/transactions")),
+              Mockito.eq(org.springframework.http.HttpMethod.GET),
+              Mockito.any(),
+              Mockito.eq(com.fasterxml.jackson.databind.JsonNode.class)))
+          .thenReturn(org.springframework.http.ResponseEntity.ok(txJsonNode))
+          .thenThrow(invalidGrantEx)
+          .thenReturn(org.springframework.http.ResponseEntity.ok(txJsonNode))
+          .thenThrow(identityReqEx);
+
+      // 2) First POST /sync pulls multi-account data, dedups in-batch duplicate, settles HERAMO order, and hides secrets
+      String syncBody = String.format("{\"accountId\":\"acct_conn1\",\"fromDate\":\"%s\",\"toDate\":\"%s\"}", fromStr, todayStr);
+      MvcResult syncRes = mockMvc.perform(post("/admin/bank-transactions/sync")
+              .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+              .contentType(MediaType.APPLICATION_JSON)
+              .content(syncBody))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.data.results[0].ok").value(true))
+          .andExpect(jsonPath("$.data.results[0].fetched").value(4))
+          .andExpect(jsonPath("$.data.results[0].inserted").value(3))
+          .andExpect(jsonPath("$.data.results[0].skipped").value(1))
+          .andExpect(jsonPath("$.data.totalSettledOrders").value(1))
+          .andReturn();
+      String syncJsonStr = syncRes.getResponse().getContentAsString();
+      assertFalse(syncJsonStr.contains("secret_v3_do_not_leak"));
+      assertFalse(syncJsonStr.contains("pt_secret_1"));
+
+      // Verify Casso received BOTH account numbers comma-joined & pt_secret_1 in x-cas-authorization
+      @SuppressWarnings("unchecked")
+      ArgumentCaptor<org.springframework.http.HttpEntity<?>> entityCaptor = ArgumentCaptor.forClass(org.springframework.http.HttpEntity.class);
+      ArgumentCaptor<java.net.URI> uriCaptor = ArgumentCaptor.forClass(java.net.URI.class);
+      Mockito.verify(mockRest, Mockito.times(1)).exchange(
+          uriCaptor.capture(),
+          Mockito.eq(org.springframework.http.HttpMethod.GET),
+          entityCaptor.capture(),
+          Mockito.eq(com.fasterxml.jackson.databind.JsonNode.class));
+      assertTrue(uriCaptor.getValue().toString().contains("accountNumber=0375227764,9999888877")
+          || uriCaptor.getValue().toString().contains("accountNumber=0375227764%2C9999888877"));
+      assertEquals("pt_secret_1", entityCaptor.getValue().getHeaders().getFirst("x-cas-authorization"));
+
+      // Order was settled to PAID automatically
+      assertEquals(com.example.laundry.models.order.PaymentStatus.PAID,
+          orderRepository.findById(pendingOrderId).orElseThrow().getPaymentStatus());
+
+      // 3) GET single account returns openingBalance, closingBalance, credits, debits, retryAfterSeconds > 0
+      mockMvc.perform(get("/admin/bank-transactions")
+              .param("accountId", "acct_conn1")
+              .param("accountNumber", "0375227764")
+              .param("fromDate", fromStr)
+              .param("toDate", todayStr)
+              .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.data.transactions.length()").value(2))
+          .andExpect(jsonPath("$.data.summary.creditCount").value(1))
+          .andExpect(jsonPath("$.data.summary.creditTotal").value(50000.0))
+          .andExpect(jsonPath("$.data.summary.debitCount").value(1))
+          .andExpect(jsonPath("$.data.summary.debitTotal").value(20000.0))
+          .andExpect(jsonPath("$.data.summary.closingBalance").value(130000.0))
+          .andExpect(jsonPath("$.data.summary.openingBalance").value(100000.0))
+          .andExpect(jsonPath("$.data.retryAfterSeconds").value(org.hamcrest.Matchers.greaterThan(0)));
+
+      // Second account under same connection ALSO has its saved transaction ready without extra Casso call
+      mockMvc.perform(get("/admin/bank-transactions")
+              .param("accountId", "acct_conn1")
+              .param("accountNumber", "9999888877")
+              .param("fromDate", fromStr)
+              .param("toDate", todayStr)
+              .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.data.transactions.length()").value(1))
+          .andExpect(jsonPath("$.data.transactions[0].amount").value(300000.0))
+          .andExpect(jsonPath("$.data.summary.openingBalance").value(org.hamcrest.Matchers.nullValue()));
+
+      // 4) Immediate re-sync within 60s MUST NOT call Casso again
+      mockMvc.perform(post("/admin/bank-transactions/sync")
+              .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+              .contentType(MediaType.APPLICATION_JSON)
+              .content(syncBody))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.data.results[0].ok").value(false))
+          .andExpect(jsonPath("$.data.results[0].errorCode").value("RATE_LIMIT"));
+      Mockito.verify(mockRest, Mockito.times(1)).exchange(
+          Mockito.any(java.net.URI.class),
+          Mockito.eq(org.springframework.http.HttpMethod.GET),
+          Mockito.any(),
+          Mockito.eq(com.fasterxml.jackson.databind.JsonNode.class));
+
+      // 5) Age cooldown >61s -> triggers 400 INVALID_GRANT -> reclaims pt_secret_2 -> retries once & inserts 0 (all skipped!)
+      for (var run : bankSyncRunRepository.findAll()) {
+        run.setCreatedAtEpochMs(System.currentTimeMillis() - 65_000L);
+        bankSyncRunRepository.save(run);
+      }
+      mockMvc.perform(post("/admin/bank-transactions/sync")
+              .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+              .contentType(MediaType.APPLICATION_JSON)
+              .content(syncBody))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.data.results[0].ok").value(true))
+          .andExpect(jsonPath("$.data.results[0].inserted").value(0))
+          .andExpect(jsonPath("$.data.results[0].skipped").value(4));
+
+      // 6) Age cooldown again -> 403 IDENTITY_REQUIRED marks connection status = "pending"
+      for (var run : bankSyncRunRepository.findAll()) {
+        run.setCreatedAtEpochMs(System.currentTimeMillis() - 65_000L);
+        bankSyncRunRepository.save(run);
+      }
+      mockMvc.perform(post("/admin/bank-transactions/sync")
+              .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+              .contentType(MediaType.APPLICATION_JSON)
+              .content(syncBody))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.data.results[0].ok").value(false))
+          .andExpect(jsonPath("$.data.results[0].errorCode").value("IDENTITY_REQUIRED"));
+
+      mockMvc.perform(get("/admin/bank-transactions")
+              .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.data.allConfiguredAccounts[0].status").value("pending"));
+    } finally {
+      ReflectionTestUtils.setField(targetClient, "restTemplate", originalRest);
+      ReflectionTestUtils.setField(targetClient, "connectionTokens", new java.util.concurrent.ConcurrentHashMap<String, String>());
+      ((java.util.concurrent.atomic.AtomicReference<?>) ReflectionTestUtils.getField(targetClient, "cachedToken")).set(null);
+      cassoOpenProperties.setBaseUrl(origBaseUrl);
+      cassoOpenProperties.setAppId(origAppId);
+      cassoOpenProperties.setAppSecret(origSecret);
+      cassoOpenProperties.setAccounts(origAccounts);
+      cassoOpenProperties.setAccountsId(origAccountsId);
+      bankSyncRunRepository.deleteAll();
+      bankConnectionStateRepository.deleteAll();
+      bankTransactionRepository.deleteAll();
+    }
   }
 }

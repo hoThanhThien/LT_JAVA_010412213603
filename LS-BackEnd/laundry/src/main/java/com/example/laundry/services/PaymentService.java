@@ -21,7 +21,21 @@ public interface PaymentService {
   ApiResponse<PaymentRecordDTO> confirmOrderPayment(Long orderId, PaymentConfirmRequest request);
   ApiResponse<PaymentRecordDTO> cancelOrderPayment(Long orderId, String note);
 
+  record CreditTransactionCandidate(
+      String externalTransactionId,
+      Double amount,
+      String description,
+      java.time.OffsetDateTime transactionTime,
+      String transactionDate
+  ) {}
+
   PagedResponse<PaymentRecordDTO> getAdminPayments(int page, int size);
   PagedResponse<PaymentRecordDTO> getStoreOwnerPayments(StoreOwner storeOwner, int page, int size);
   ApiResponse<BankSyncRequest.BankSyncResultDTO> syncBankTransactionsForAdmin(BankSyncRequest request);
+  List<Long> reconcileCreditTransactions(
+      List<CreditTransactionCandidate> candidates,
+      String paymentMethod,
+      String confirmedBy,
+      String note
+  );
 }

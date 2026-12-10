@@ -5,6 +5,7 @@ import com.example.laundry.dto.*;
 import com.example.laundry.models.order.ConsultationStatus;
 import com.example.laundry.models.user.StoreOwner;
 import com.example.laundry.services.AdminService;
+import com.example.laundry.services.BankStatementService;
 import com.example.laundry.services.ConsultationService;
 import com.example.laundry.services.EmployeeService;
 import com.example.laundry.services.LaundryShopService;
@@ -31,6 +32,10 @@ public class AdminController {
     private ConsultationService consultationService;
     @Autowired
     private PaymentService paymentService;
+    @Autowired
+    private BankStatementService bankStatementService;
+    @Autowired
+    private CassoOpenPlatformClient cassoOpenPlatformClient;
 
     @PostMapping("/storeowner/create")
     @PreAuthorize("hasRole('ADMIN')")
@@ -226,6 +231,33 @@ public class AdminController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<BankSyncRequest.BankSyncResultDTO>> syncBankTransactions(
             @RequestBody(required = false) BankSyncRequest request) {
+        if ((request == null || request.getSimulateOrderId() == null)
+                && cassoOpenPlatformClient != null
+                && !cassoOpenPlatformClient.connections().isEmpty()) {
+            return ResponseEntity.ok(bankStatementService.syncRecentIntoOrdersForPaymentConsole());
+        }
         return ResponseEntity.ok(paymentService.syncBankTransactionsForAdmin(request));
+    }
+
+    @GetMapping("/bank-transactions")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<BankStatementDTOs.QueryResponse>> queryBankStatements(
+            @RequestParam(required = false) String accountId,
+            @RequestParam(required = false) String fromDate,
+            @RequestParam(required = false) String toDate,
+            @RequestParam(required = false) String accountNumber) {
+        BankStatementDTOs.QueryResponse data = bankStatementService.queryStatements(
+                accountId, fromDate, toDate, accountNumber);
+        return ResponseEntity.ok(new ApiResponse<>("Lấy dữ liệu sao kê ngân hàng thành công", data));
+    }
+
+    @PostMapping("/bank-transactions/sync")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<BankStatementDTOs.SyncResponse>> syncBankStatements(
+            @RequestBody(required = false) BankStatementDTOs.SyncRequest request) {
+        BankStatementDTOs.SyncResponse data = bankStatementService.syncStatements(request);
+        String summaryMsg = "Đã lưu " + data.getTotalInserted() + " giao dịch mới, bỏ qua "
+                + data.getTotalSkipped() + " giao dịch đã có";
+        return ResponseEntity.ok(new ApiResponse<>(summaryMsg, data));
     }
 }

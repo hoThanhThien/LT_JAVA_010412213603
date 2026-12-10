@@ -2,6 +2,7 @@ import type { MenuProps } from "antd";
 import {
   CheckCircle2,
   CreditCard,
+  Landmark,
   LayoutDashboard,
   Package,
   PhoneCall,
@@ -60,6 +61,11 @@ export const SiderAdmin: MenuItem[] = [
     key: "/manage/admin/payment",
     label: <Link href="/manage/admin/payment">Thanh toán & Casso</Link>,
     icon: <CreditCard className="h-4 w-4" />,
+  },
+  {
+    key: "/manage/admin/bank-statement",
+    label: <Link href="/manage/admin/bank-statement">Sao kê ngân hàng</Link>,
+    icon: <Landmark className="h-4 w-4" />,
   },
 ];
 

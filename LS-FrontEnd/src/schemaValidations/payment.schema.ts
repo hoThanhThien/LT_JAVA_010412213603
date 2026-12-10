@@ -92,3 +92,96 @@ export interface BankSyncResultResType {
     message: string;
   };
 }
+
+export interface BankLastSyncInfo {
+  fromDate: string;
+  toDate: string;
+  createdAt: string;
+}
+
+export interface BankStoredStats {
+  count: number;
+  firstDate: string | null;
+  lastDate: string | null;
+}
+
+export interface BankStatementAccountItem {
+  accountId: string;
+  accountNumber: string;
+  accountName: string | null;
+  latestBalance: number | null;
+  latestBalanceAt: string | null;
+  status: "ready" | "pending" | "error";
+  errorCode: string | null;
+  errorMessage: string | null;
+  siblingAccountNumbers: string[];
+  lastSync: BankLastSyncInfo | null;
+  stored: BankStoredStats;
+}
+
+export interface BankTransactionItem {
+  id: number;
+  dedupKey: string;
+  accountId: string;
+  accountNumber: string;
+  accountName: string | null;
+  transactionDate: string;
+  transactionDatetime: string | null;
+  bookingDate: string | null;
+  virtualAccountNumber: string | null;
+  amount: number;
+  description: string | null;
+  reference: string | null;
+  runningBalance: number | null;
+  counterAccountNumber: string | null;
+  counterAccountName: string | null;
+  counterAccountBankName: string | null;
+  rawJson: string;
+  firstSeenAt: string;
+}
+
+export interface BankStatementSummary {
+  creditCount: number;
+  creditTotal: number;
+  debitCount: number;
+  debitTotal: number;
+  openingBalance: number | null;
+  closingBalance: number | null;
+}
+
+export interface BankStatementQueryData {
+  transactions: BankTransactionItem[];
+  accounts: BankStatementAccountItem[];
+  allConfiguredAccounts: BankStatementAccountItem[];
+  summary: BankStatementSummary;
+  lastSync: BankLastSyncInfo | null;
+  stored: BankStoredStats;
+  retryAfterSeconds: number;
+  totalConnections: number;
+  configWarning: string | null;
+}
+
+export interface BankStatementSyncItemResult {
+  accountId: string;
+  ok: boolean;
+  fromDate: string;
+  toDate: string;
+  fetched: number;
+  inserted: number;
+  skipped: number;
+  settledOrdersCount: number;
+  settledOrderIds: number[];
+  errorCode: string | null;
+  message: string | null;
+  retryAfterSeconds: number | null;
+  warning: string | null;
+}
+
+export interface BankStatementSyncData {
+  results: BankStatementSyncItemResult[];
+  totalFetched: number;
+  totalInserted: number;
+  totalSkipped: number;
+  totalSettledOrders: number;
+  settledOrderIds: number[];
+}

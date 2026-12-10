@@ -18,6 +18,20 @@ import org.springframework.web.server.ResponseStatusException;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+  @ExceptionHandler(CassoApiException.class)
+  public ResponseEntity<java.util.Map<String, Object>> handleCassoApiException(CassoApiException ex) {
+    log.warn("[requestId={}] Casso API error ({} / {}): {}",
+            org.slf4j.MDC.get("requestId"), ex.getHttpStatus(), ex.getErrorCode(), ex.getMessage());
+    java.util.Map<String, Object> errorDetail = new java.util.LinkedHashMap<>();
+    errorDetail.put("errorCode", ex.getErrorCode());
+    errorDetail.put("message", ex.getMessage());
+
+    java.util.Map<String, Object> body = new java.util.LinkedHashMap<>();
+    body.put("message", ex.getMessage());
+    body.put("error", errorDetail);
+    return ResponseEntity.status(ex.getHttpStatus()).body(body);
+  }
+
   @ExceptionHandler(ResponseStatusException.class)
   public ResponseEntity<ApiResponse<Object>> handleResponseStatusException(ResponseStatusException ex) {
     String message = ex.getReason() != null && !ex.getReason().isBlank()
