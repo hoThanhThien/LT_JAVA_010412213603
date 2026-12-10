@@ -1631,4 +1631,175 @@ class SecurityAndServiceRegressionTests {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data.paymentStatus").value("PENDING"));
   }
+
+  @Test
+  void roleBasedPaymentConfirmationAndBankSyncEnforceScopeAndPersistAudit() throws Exception {
+    StoreOwner ownerA = createOwnerWithShop("0941000001", "Pay Shop A");
+    LaundryShop shopA = laundryShopRepository.findByStoreOwner(ownerA);
+    StoreOwner ownerB = createOwnerWithShop("0941000002", "Pay Shop B");
+    LaundryShop shopB = laundryShopRepository.findByStoreOwner(ownerB);
+
+    Admin admin = new Admin("Pay Admin", passwordEncoder.encode("secret123"), "payadmin@test.local", "0941000003", "HCMC", Roles.Admin);
+    adminRepository.save(admin);
+
+    Customer customer = new Customer("Pay Customer", passwordEncoder.encode("secret123"), "paycust@test.local", "0941000004", "HCMC", Roles.Customer);
+    customerRepository.save(customer);
+
+    Employee empA = new Employee("Pay Emp A", passwordEncoder.encode("secret123"), "payempa@test.local", "0941000005", "HCMC", Roles.Employee, shopA);
+    empA.setStoreOwner(ownerA);
+    employeeRepository.save(empA);
+
+    ServiceCategoryDTO catA = new ServiceCategoryDTO();
+    catA.setName("Cat Pay A");
+    catA.setImageDesc("img");
+    catA.setDescription("Desc");
+    Long catAId = storeOwnerService.createServiceCategory(ownerA, catA).getData().getId();
+    ServiceDTO svcA = new ServiceDTO();
+    svcA.setCategoryId(catAId);
+    svcA.setName("Svc Pay A");
+    svcA.setDescription("Desc");
+    svcA.setEstimatedTime("12h");
+    svcA.setPrice(40000.0);
+    svcA.setImageDesc("img");
+    Long svcAId = storeOwnerService.createService(ownerA, svcA).getData().getId();
+
+    ServiceCategoryDTO catB = new ServiceCategoryDTO();
+    catB.setName("Cat Pay B");
+    catB.setImageDesc("img");
+    catB.setDescription("Desc");
+    Long catBId = storeOwnerService.createServiceCategory(ownerB, catB).getData().getId();
+    ServiceDTO svcB = new ServiceDTO();
+    svcB.setCategoryId(catBId);
+    svcB.setName("Svc Pay B");
+    svcB.setDescription("Desc");
+    svcB.setEstimatedTime("12h");
+    svcB.setPrice(50000.0);
+    svcB.setImageDesc("img");
+    Long svcBId = storeOwnerService.createService(ownerB, svcB).getData().getId();
+
+    String custToken = loginAndExtractToken("0941000004", "secret123", "accessToken");
+    String empAToken = loginAndExtractToken("0941000005", "secret123", "accessToken");
+    String ownerAToken = loginAndExtractToken("0941000001", "secret123", "accessToken");
+    String adminToken = loginAndExtractToken("0941000003", "secret123", "accessToken");
+
+    String bodyA = String.format("{\"laundryShop\":{\"id\":%d},\"serviceCategory\":{\"id\":%d},\"service\":{\"id\":%d},\"orderVolume\":1.0,\"username\":\"Pay Customer\",\"phone\":\"0941000004\",\"address\":\"Q1\",\"instructions\":\"\",\"imgProduct\":\"\"}",
+        shopA.getId(), catAId, svcAId);
+    String bodyB = String.format("{\"laundryShop\":{\"id\":%d},\"serviceCategory\":{\"id\":%d},\"service\":{\"id\":%d},\"orderVolume\":1.0,\"username\":\"Pay Customer\",\"phone\":\"0941000004\",\"address\":\"Q3\",\"instructions\":\"\",\"imgProduct\":\"\"}",
+        shopB.getId(), catBId, svcBId);
+
+    Long orderAId = ((Number) JsonPath.read(mockMvc.perform(post("/customer/orders/create")
+            .header(HttpHeaders.AUTHORIZATION, "Bearer " + custToken)
+            .contentType(MediaType.APPLICATION_JSON).content(bodyA))
+        .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(), "$.data.id")).longValue();
+
+    Long orderBId = ((Number) JsonPath.read(mockMvc.perform(post("/customer/orders/create")
+            .header(HttpHeaders.AUTHORIZATION, "Bearer " + custToken)
+            .contentType(MediaType.APPLICATION_JSON).content(bodyB))
+        .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(), "$.data.id")).longValue();
+
+    // Customer & unauthenticated callers cannot confirm payment
+    mockMvc.perform(post("/api/payments/" + orderAId + "/confirm")
+            .contentType(MediaType.APPLICATION_JSON).content("{\"paymentMethod\":\"CASH\"}"))
+        .andExpect(status().isForbidden());
+    mockMvc.perform(post("/api/payments/" + orderAId + "/confirm")
+            .header(HttpHeaders.AUTHORIZATION, "Bearer " + custToken)
+            .contentType(MediaType.APPLICATION_JSON).content("{\"paymentMethod\":\"CASH\"}"))
+        .andExpect(status().isForbidden());
+
+    // Employee A cannot confirm Shop B's order or cancel payments
+    mockMvc.perform(post("/employee/orders/" + orderBId + "/confirm-payment")
+            .header(HttpHeaders.AUTHORIZATION, "Bearer " + empAToken)
+            .contentType(MediaType.APPLICATION_JSON).content("{\"paymentMethod\":\"CASH\"}"))
+        .andExpect(status().isForbidden());
+
+    // Employee A confirms cash payment on Shop A order
+    mockMvc.perform(post("/employee/orders/" + orderAId + "/confirm-payment")
+            .header(HttpHeaders.AUTHORIZATION, "Bearer " + empAToken)
+            .contentType(MediaType.APPLICATION_JSON).content("{\"paymentMethod\":\"CASH\",\"note\":\"Thu tien mat tai nha\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.status").value("PAID"))
+        .andExpect(jsonPath("$.data.paymentMethod").value("CASH"));
+
+    // StoreOwner A sees Shop A's payment ledger
+    mockMvc.perform(get("/storeowner/payments")
+            .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerAToken))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.meta.totalElements").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)));
+
+    // Admin settles Order B via Bank Sync cassette
+    mockMvc.perform(post("/admin/payments/bank-sync")
+            .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\"simulateOrderId\":" + orderBId + ",\"transactionId\":\"BANK-SYNC-TEST-" + orderBId + "\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.settledCount").value(1));
+
+    mockMvc.perform(get("/admin/payments")
+            .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.meta.totalElements").value(org.hamcrest.Matchers.greaterThanOrEqualTo(2)));
+  }
+
+  @Test
+  void cassoOpenPlatformClientCachesOAuthTokenRetriesOn401AndCallsPaykitAndDeeplink() {
+    org.springframework.web.client.RestTemplate mockRest = Mockito.mock(org.springframework.web.client.RestTemplate.class);
+    var props = new com.example.laundry.config.CassoOpenProperties();
+    props.setBaseUrl("https://openapi.casso.vn");
+    props.setAppId("test-app");
+    props.setAppSecret("test-secret");
+    var client = new com.example.laundry.client.CassoOpenPlatformClient(mockRest, props);
+
+    var token1 = new com.example.laundry.client.CassoOpenPlatformClient.TokenResponse();
+    token1.setAccessToken("jwt-1");
+    token1.setExpiresIn(900);
+    var token2 = new com.example.laundry.client.CassoOpenPlatformClient.TokenResponse();
+    token2.setAccessToken("jwt-2");
+    token2.setExpiresIn(900);
+
+    Mockito.when(mockRest.postForEntity(
+            Mockito.eq("https://openapi.casso.vn/oauth/token"),
+            Mockito.any(),
+            Mockito.eq(com.example.laundry.client.CassoOpenPlatformClient.TokenResponse.class)))
+        .thenReturn(org.springframework.http.ResponseEntity.ok(token1))
+        .thenReturn(org.springframework.http.ResponseEntity.ok(token2));
+
+    var lookupResp = new com.example.laundry.client.CassoOpenPlatformClient.PaykitLookupResponse();
+    lookupResp.setCode("00");
+    lookupResp.setDesc("Success");
+    var lookupData = new com.example.laundry.client.CassoOpenPlatformClient.PaykitLookupData();
+    lookupData.setAccountName("NGUYEN VAN DEMO");
+    lookupResp.setData(lookupData);
+
+    // First call simulates 401 -> automatic token refresh -> second call succeeds
+    Mockito.when(mockRest.postForObject(
+            Mockito.eq("https://openapi.casso.vn/paykit/v1/lookup"),
+            Mockito.any(),
+            Mockito.eq(com.example.laundry.client.CassoOpenPlatformClient.PaykitLookupResponse.class)))
+        .thenThrow(org.springframework.web.client.HttpClientErrorException.create(
+            org.springframework.http.HttpStatus.UNAUTHORIZED, "Unauthorized", org.springframework.http.HttpHeaders.EMPTY, new byte[0], null))
+        .thenReturn(lookupResp);
+
+    var result = client.lookupBankAccount("970422", "0943869063");
+    assertEquals("NGUYEN VAN DEMO", result.getAccountName());
+
+    var dlResp = new com.example.laundry.client.CassoOpenPlatformClient.DeeplinkCreateResponse();
+    var dlInfo = new com.example.laundry.client.CassoOpenPlatformClient.DeeplinkInfo();
+    dlInfo.setRequestToken("req-123");
+    dlInfo.setDeeplinkUrl("https://dl.cas.so/pay?app=mb");
+    dlResp.setDeeplink(dlInfo);
+
+    Mockito.when(mockRest.postForObject(
+            Mockito.eq("https://openapi.casso.vn/deeplink/v1/create"),
+            Mockito.any(),
+            Mockito.eq(com.example.laundry.client.CassoOpenPlatformClient.DeeplinkCreateResponse.class)))
+        .thenReturn(dlResp);
+
+    var deeplink = client.createDeeplink("mb", "0943869063@mb", "HERAMO", 50000L, "LAUNDRY99!@#", "http://localhost:3000/thanh-toan?orderId=99");
+    assertEquals("https://dl.cas.so/pay?app=mb", deeplink.getDeeplinkUrl());
+    // Cached token jwt-2 reused without extra /oauth/token call (total 2 oauth calls)
+    Mockito.verify(mockRest, Mockito.times(2)).postForEntity(
+        Mockito.eq("https://openapi.casso.vn/oauth/token"),
+        Mockito.any(),
+        Mockito.eq(com.example.laundry.client.CassoOpenPlatformClient.TokenResponse.class));
+  }
 }

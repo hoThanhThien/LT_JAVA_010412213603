@@ -36,6 +36,12 @@ public class Payment {
     @Column(name = "external_transaction_id", unique = true, length = 128)
     private String externalTransactionId;
 
+    @Column(name = "confirmed_by", length = 120)
+    private String confirmedBy;
+
+    @Column(name = "note", length = 255)
+    private String note;
+
     @CreationTimestamp
     @Column(name="payment_date", nullable = false)
     private Date paymentDate;

@@ -1,5 +1,6 @@
 package com.example.laundry.controllers;
 
+import com.example.laundry.client.CassoOpenPlatformClient;
 import com.example.laundry.dto.*;
 import com.example.laundry.models.order.ConsultationStatus;
 import com.example.laundry.models.user.StoreOwner;
@@ -7,6 +8,7 @@ import com.example.laundry.repository.StoreOwnerRepository;
 import com.example.laundry.security.SecurityUtils;
 import com.example.laundry.services.ConsultationService;
 import com.example.laundry.services.EmployeeService;
+import com.example.laundry.services.PaymentService;
 import com.example.laundry.services.StoreOwnerService;
 import com.example.laundry.utils.ApiResponse;
 
@@ -30,6 +32,8 @@ public class StoreOwnerController {
   private EmployeeService employeeService;
   @Autowired
   private ConsultationService consultationService;
+  @Autowired
+  private PaymentService paymentService;
 
   // Lấy store owner hiện tại
     private StoreOwner getCurrentStoreOwner() {
@@ -372,5 +376,63 @@ public class StoreOwnerController {
             return ResponseEntity.badRequest().body(response);
         }
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/payments")
+    @PreAuthorize("hasRole('STOREOWNER')")
+    public ResponseEntity<PagedResponse<PaymentRecordDTO>> getShopPayments(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        StoreOwner storeOwner = getCurrentStoreOwner();
+        if (storeOwner == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new PagedResponse<>("Không tìm thấy thông tin storeowner", null));
+        }
+        return ResponseEntity.ok(paymentService.getStoreOwnerPayments(storeOwner, page, size));
+    }
+
+    @PostMapping("/orders/{orderId}/confirm-payment")
+    @PreAuthorize("hasRole('STOREOWNER')")
+    public ResponseEntity<ApiResponse<PaymentRecordDTO>> confirmOrderPayment(
+            @PathVariable Long orderId,
+            @RequestBody(required = false) PaymentConfirmRequest request) {
+        StoreOwner storeOwner = getCurrentStoreOwner();
+        if (storeOwner == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new ApiResponse<>("Không tìm thấy thông tin storeowner", null));
+        }
+        ApiResponse<PaymentRecordDTO> response = paymentService.confirmOrderPayment(orderId, request);
+        if (response.getData() == null) {
+            return ResponseEntity.badRequest().body(response);
+        }
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/orders/{orderId}/cancel-payment")
+    @PreAuthorize("hasRole('STOREOWNER')")
+    public ResponseEntity<ApiResponse<PaymentRecordDTO>> cancelOrderPayment(
+            @PathVariable Long orderId,
+            @RequestParam(required = false) String note) {
+        StoreOwner storeOwner = getCurrentStoreOwner();
+        if (storeOwner == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new ApiResponse<>("Không tìm thấy thông tin storeowner", null));
+        }
+        ApiResponse<PaymentRecordDTO> response = paymentService.cancelOrderPayment(orderId, note);
+        if (response.getData() == null) {
+            return ResponseEntity.badRequest().body(response);
+        }
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/paykit/lookup")
+    @PreAuthorize("hasRole('STOREOWNER')")
+    public ResponseEntity<ApiResponse<CassoOpenPlatformClient.PaykitLookupData>> lookupBankAccount(
+            @RequestBody PaykitLookupRequest request) {
+        CassoOpenPlatformClient.PaykitLookupData data = paymentService.lookupBankAccount(
+                request != null ? request.getBin() : null,
+                request != null ? request.getAccountNumber() : null
+        );
+        return ResponseEntity.ok(new ApiResponse<>("Tra cứu tài khoản ngân hàng thành công", data));
     }
 }
