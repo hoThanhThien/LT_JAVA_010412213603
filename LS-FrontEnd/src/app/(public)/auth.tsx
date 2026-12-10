@@ -34,7 +34,7 @@ export default function Auth() {
           aria-describedby={undefined}
         >
           <div className="flex flex-col justify-center py-1 sm:py-2">
-            <DialogTitle className="z-500 sm:mx-auto sm:w-full sm:max-w-sm">
+            <DialogTitle className="sm:mx-auto sm:w-full sm:max-w-sm pt-2">
               <Image
                 src="/heramo-logo.png"
                 alt="Logo"

@@ -18,21 +18,21 @@ export default function Communication() {
           target="_blank"
           rel="noopener noreferrer"
           href="https://cafebiz.vn/heramo-ung-dung-giat-ui-ve-sinh-40-dat-top-3-startup-wheel-2021-20211115122448562.chn"
-          className="relative block w-full max-w-md group"
+          className="relative block w-full max-w-md rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-sm transition-shadow hover:shadow-md group"
         >
           <Image
             src="/home/top3-startup.png"
             alt="HERAMO Top 3 Startup Wheel 2021"
             width={480}
             height={320}
-            className="w-full h-auto max-h-[290px] object-contain mx-auto transition-transform group-hover:scale-[1.02]"
+            className="w-full h-auto max-h-[260px] rounded-xl object-contain mx-auto transition-transform group-hover:scale-[1.02]"
           />
           <Image
             src="/home/top3-startup-text.png"
             alt="Top 3 Startup Wheel 2021"
             width={311}
             height={23}
-            className="mx-auto mt-2 max-w-[85%] h-auto"
+            className="mx-auto mt-3 max-w-[85%] h-auto"
           />
         </Link>
       </div>

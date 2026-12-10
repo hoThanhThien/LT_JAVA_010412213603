@@ -168,7 +168,7 @@ export default function Setting() {
           }}
         >
           <DialogTitle className="shrink-0 w-full">
-            <div className="bg-[#111111] px-4 py-3.5 pr-14 sm:px-6 sm:py-4 text-left sm:text-center">
+            <div className="bg-[#111111] pl-4 pr-14 py-3.5 sm:pl-6 sm:pr-16 sm:py-4 text-left sm:text-center">
               <span className="inline-block rounded-full border border-[#ffbb00]/40 bg-[#ffbb00]/15 px-2.5 py-0.5 text-[10px] font-bold tracking-[0.2em] text-[#ffbb00] uppercase">
                 HERAMO Account
               </span>
@@ -193,10 +193,10 @@ export default function Setting() {
                   Mật khẩu
                 </TabsTrigger>
               </TabsList>
-              <TabsContent value="account">
+              <TabsContent value="account" className="mt-4">
                 <Form {...form}>
                   <form
-                    className="space-y-3"
+                    className="space-y-3.5"
                     noValidate
                     onSubmit={form.handleSubmit(onSubmit, (err) => {
                       console.warn(err);
@@ -208,13 +208,14 @@ export default function Setting() {
                       render={({ field }) => (
                         <FormItem>
                           <div>
-                            <label className="block text-sm/6 font-medium text-gray-900">
-                              Username
+                            <label className="block text-sm font-medium text-gray-900">
+                              Họ và tên
                             </label>
-                            <div className="mt-2">
+                            <div className="mt-1.5">
                               <input
                                 type="text"
-                                className="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 focus:outline-2 focus:-outline-offset-2 focus:outline-main sm:text-sm/6"
+                                placeholder="Nhập họ và tên"
+                                className="block w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#ffbb00] focus:ring-2 focus:ring-[#ffbb00]/30 focus:outline-none"
                                 {...field}
                               />
                             </div>
@@ -230,13 +231,14 @@ export default function Setting() {
                       render={({ field }) => (
                         <FormItem>
                           <div>
-                            <label className="block text-sm/6 font-medium text-gray-900">
+                            <label className="block text-sm font-medium text-gray-900">
                               Số điện thoại
                             </label>
-                            <div className="mt-2">
+                            <div className="mt-1.5">
                               <input
                                 type="tel"
-                                className="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 focus:outline-2 focus:-outline-offset-2 focus:outline-main sm:text-sm/6"
+                                placeholder="0901234567"
+                                className="block w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#ffbb00] focus:ring-2 focus:ring-[#ffbb00]/30 focus:outline-none"
                                 {...field}
                               />
                             </div>
@@ -252,13 +254,14 @@ export default function Setting() {
                       render={({ field }) => (
                         <FormItem>
                           <div>
-                            <label className="block text-sm/6 font-medium text-gray-900">
+                            <label className="block text-sm font-medium text-gray-900">
                               Email
                             </label>
-                            <div className="mt-2">
+                            <div className="mt-1.5">
                               <input
-                                type="text"
-                                className="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 focus:outline-2 focus:-outline-offset-2 focus:outline-main sm:text-sm/6"
+                                type="email"
+                                placeholder="email@example.com"
+                                className="block w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#ffbb00] focus:ring-2 focus:ring-[#ffbb00]/30 focus:outline-none"
                                 {...field}
                               />
                             </div>
@@ -274,13 +277,14 @@ export default function Setting() {
                       render={({ field }) => (
                         <FormItem>
                           <div>
-                            <label className="block text-sm/6 font-medium text-gray-900">
+                            <label className="block text-sm font-medium text-gray-900">
                               Địa chỉ
                             </label>
-                            <div className="mt-2">
+                            <div className="mt-1.5">
                               <input
                                 type="text"
-                                className="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 focus:outline-2 focus:-outline-offset-2 focus:outline-main sm:text-sm/6"
+                                placeholder="Số nhà, đường, quận/huyện"
+                                className="block w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#ffbb00] focus:ring-2 focus:ring-[#ffbb00]/30 focus:outline-none"
                                 {...field}
                               />
                             </div>
@@ -295,14 +299,16 @@ export default function Setting() {
                       name="avtUser"
                       render={() => (
                         <FormItem>
-                          <Label htmlFor="name">Avatar</Label>
-                          <div className="flex gap-2 items-start justify-start">
-                            <Avatar className="aspect-square w-[100px] h-[100px] rounded-md object-cover">
+                          <Label className="text-sm font-medium text-gray-900">
+                            Ảnh đại diện
+                          </Label>
+                          <div className="flex gap-3 items-center justify-start pt-1">
+                            <Avatar className="aspect-square w-[84px] h-[84px] rounded-xl object-cover border border-zinc-200">
                               <AvatarImage
                                 src={previewAvatar || account?.avtUser || undefined}
                               />
-                              <AvatarFallback className="rounded-none">
-                                Avatar
+                              <AvatarFallback className="rounded-xl text-xs">
+                                Ảnh
                               </AvatarFallback>
                             </Avatar>
                             <input
@@ -313,12 +319,12 @@ export default function Setting() {
                               onChange={handleFileChange}
                             />
                             <button
-                              className="flex aspect-square w-[100px] items-center justify-center rounded-md border border-dashed"
+                              className="flex aspect-square w-[84px] flex-col gap-1 items-center justify-center rounded-xl border border-dashed border-zinc-300 text-[11px] font-medium text-zinc-500 cursor-pointer hover:border-[#ffbb00] hover:bg-amber-50/40 transition-colors"
                               type="button"
                               onClick={() => avatarInputRef.current?.click()}
                             >
-                              <Upload className="h-4 w-4 text-muted-foreground" />
-                              <span className="sr-only">Upload</span>
+                              <Upload className="h-4 w-4 text-zinc-500" />
+                              <span>Tải ảnh</span>
                             </button>
                           </div>
                         </FormItem>

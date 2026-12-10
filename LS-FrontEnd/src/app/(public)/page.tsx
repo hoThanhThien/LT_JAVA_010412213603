@@ -3,6 +3,7 @@
 import Comment from "@/components/comment";
 import Stores from "@/components/stores";
 import Image from "next/image";
+import Link from "next/link";
 import Communication from "@/components/communication";
 import Services from "@/components/services";
 import DownloadApp from "@/components/dowload-app";
@@ -122,12 +123,12 @@ export default function Home() {
             nhượng quyền Nguyễn Phi Vân
           </div>
           <div className="flex justify-center items-center">
-            <a
+            <Link
               href="/nhuong-quyen"
               className="inline-flex items-center justify-center bg-black hover:bg-zinc-800 text-white px-9 py-3.5 rounded-4xl font-bold cursor-pointer w-full sm:w-auto sm:min-w-[260px] transition-colors"
             >
               TÌM HIỂU THÊM
-            </a>
+            </Link>
           </div>
         </div>
       </div>

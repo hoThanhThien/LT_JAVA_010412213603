@@ -65,10 +65,10 @@ function DialogContent({
         {children}
         <DialogPrimitive.Close
           title="Đóng"
-          className="absolute top-3.5 right-3.5 z-50 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-zinc-900/85 text-white shadow-md backdrop-blur-xs transition-all hover:scale-105 hover:border-[#ffbb00] hover:bg-[#ffbb00] hover:text-black focus:ring-2 focus:ring-[#ffbb00] focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0"
+          className="absolute top-3.5 right-3.5 z-50 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/40 bg-zinc-800/90 text-white shadow-md backdrop-blur-xs transition-all hover:scale-105 hover:border-[#ffbb00] hover:bg-[#ffbb00] hover:text-black focus:ring-2 focus:ring-[#ffbb00] focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0"
         >
           <XIcon className="size-4 stroke-[2.5]" />
-          <span className="sr-only">Close</span>
+          <span className="sr-only">Đóng</span>
         </DialogPrimitive.Close>
       </DialogPrimitive.Content>
     </DialogPortal>

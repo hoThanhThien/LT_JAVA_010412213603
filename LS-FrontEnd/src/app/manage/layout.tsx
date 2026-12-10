@@ -1,14 +1,12 @@
 "use client";
 
-import { ConfigProvider, Layout, Menu } from "antd";
+import { Layout, Menu } from "antd";
 import { ArrowLeftToLine, ArrowRightToLine, Home } from "lucide-react";
-import viVN from "antd/locale/vi_VN";
 import { useState } from "react";
 import { SiderAdmin, SiderEmployee, SiderStoreOwner } from "./menuItems";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import "@ant-design/v5-patch-for-react-19";
 import DropdownAvatar from "../(public)/dropdown-avatar";
 
 const { Content, Sider } = Layout;
@@ -38,8 +36,7 @@ export default function ManageLayout({
       : "Nhân viên";
 
   return (
-    <ConfigProvider locale={viVN}>
-      <Layout style={{ minHeight: "100vh" }}>
+    <Layout style={{ minHeight: "100vh" }}>
         <Sider
           theme="light"
           collapsible
@@ -113,6 +110,5 @@ export default function ManageLayout({
           <Content className="p-4 sm:p-6 bg-gray-50/60">{children}</Content>
         </Layout>
       </Layout>
-    </ConfigProvider>
   );
 }

@@ -255,7 +255,7 @@ export default function Order() {
           if (orderMutation.isPending) e.preventDefault();
         }}
       >
-        <div className="shrink-0 bg-black px-4 py-3.5 pr-14 sm:px-6 sm:py-4 text-white">
+        <div className="shrink-0 bg-[#111111] pl-4 pr-14 py-3.5 sm:pl-6 sm:pr-16 sm:py-4 text-white">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-main px-2.5 py-0.5 text-[11px] sm:text-xs font-bold text-black mb-1.5">
             <Sparkles className="h-3.5 w-3.5" />
             HERAMO • ĐẶT DỊCH VỤ 4.0
@@ -455,7 +455,7 @@ export default function Order() {
                         type="number"
                         min={0.5}
                         step="0.5"
-                        className="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 focus:outline-2 focus:-outline-offset-2 focus:outline-main sm:text-sm/6"
+                        className="block w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#ffbb00] focus:ring-2 focus:ring-[#ffbb00]/30 focus:outline-none"
                         name={field.name}
                         onBlur={field.onBlur}
                         ref={field.ref}
@@ -512,7 +512,7 @@ export default function Order() {
                       <input
                         type="tel"
                         placeholder="0901234567"
-                        className="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 focus:outline-2 focus:-outline-offset-2 focus:outline-main sm:text-sm/6"
+                        className="block w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#ffbb00] focus:ring-2 focus:ring-[#ffbb00]/30 focus:outline-none"
                         {...field}
                       />
                       <FormMessage />
@@ -532,7 +532,7 @@ export default function Order() {
                       <input
                         type="text"
                         placeholder="Số nhà, đường, quận/huyện"
-                        className="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 focus:outline-2 focus:-outline-offset-2 focus:outline-main sm:text-sm/6"
+                        className="block w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#ffbb00] focus:ring-2 focus:ring-[#ffbb00]/30 focus:outline-none"
                         {...field}
                       />
                       <FormMessage />
@@ -550,7 +550,7 @@ export default function Order() {
                     <input
                       type="text"
                       placeholder="Ví dụ: Giao buổi tối sau 18h, không dùng nước xả..."
-                      className="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 focus:outline-2 focus:-outline-offset-2 focus:outline-main sm:text-sm/6"
+                      className="block w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#ffbb00] focus:ring-2 focus:ring-[#ffbb00]/30 focus:outline-none"
                       {...field}
                     />
                     <FormMessage />

@@ -6,7 +6,12 @@ export default function YouTubeVideos() {
   const mounted = useHydrated();
 
   if (!mounted) {
-    return null; // hoặc return một loading placeholder
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-10 mt-10 sm:mt-14 max-w-5xl mx-auto">
+        <div className="w-full aspect-video rounded-2xl bg-zinc-100 animate-pulse" />
+        <div className="w-full aspect-video rounded-2xl bg-zinc-100 animate-pulse" />
+      </div>
+    );
   }
 
   return (

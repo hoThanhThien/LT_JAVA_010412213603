@@ -34,7 +34,7 @@ export default function Layout({
 
   return (
     <div className="flex min-h-screen w-full flex-col relative">
-      <header className="fixed top-0 left-0 right-0 z-50 w-full bg-black/95 backdrop-blur-xs border-b border-white/10">
+      <header className="fixed top-0 left-0 right-0 z-40 w-full bg-black/95 backdrop-blur-xs border-b border-white/10">
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 h-16 md:h-20 flex items-center justify-between gap-3">
           <Link
             href="/"
@@ -216,14 +216,13 @@ export default function Layout({
             </nav>
           </div>
         )}
-
-        <Suspense fallback={null}>
-          <Auth />
-        </Suspense>
-        {isAuth && <Setting />}
-        {isAuth && <CustomerListOrder />}
-        {isAuth && <Order />}
       </header>
+      <Suspense fallback={null}>
+        <Auth />
+      </Suspense>
+      {isAuth && <Setting />}
+      {isAuth && <CustomerListOrder />}
+      {isAuth && <Order />}
       <main className="flex flex-1 flex-col mt-16 md:mt-20 gap-4 md:gap-8">
         {children}
       </main>
