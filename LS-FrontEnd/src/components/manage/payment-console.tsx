@@ -4,7 +4,8 @@ import { useRef, useState } from "react";
 import type { ActionType, ProColumns } from "@ant-design/pro-components";
 import { ProTable } from "@ant-design/pro-components";
 import { Button, Card, Input, Select, Tag } from "antd";
-import { Building2, RefreshCw, SearchCheck } from "lucide-react";
+import { Building2, Landmark, RefreshCw, SearchCheck } from "lucide-react";
+import Link from "next/link";
 import { toast } from "react-toastify";
 import paymentApiRequests from "@/apiRequests/payment";
 import { PaymentRecordType } from "@/schemaValidations/payment.schema";
@@ -305,8 +306,8 @@ export default function PaymentConsole({
           >
             <p className="text-xs text-gray-500 mb-3">
               Khớp giao dịch chứa nội dung <code>LAUNDRY&lt;Mã đơn&gt;</code> và
-              chốt trạng thái đơn sang <strong>Đã thanh toán</strong>. Hỗ trợ mô
-              phỏng sao kê để kiểm thử nội bộ.
+              chốt trạng thái đơn sang <strong>Đã thanh toán</strong>. Nút Sync
+              Casso API kết nối qua Casso Open Platform Transactions V3.
             </p>
             <div className="flex flex-col sm:flex-row gap-2.5">
               <Input
@@ -329,6 +330,15 @@ export default function PaymentConsole({
               >
                 Sync Casso API
               </Button>
+            </div>
+            <div className="mt-3">
+              <Link
+                href="/manage/admin/bank-statement"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:underline"
+              >
+                <Landmark className="h-3.5 w-3.5" />
+                Mở màn hình Sao kê ngân hàng V3 chi tiết →
+              </Link>
             </div>
             {syncSummary && (
               <div className="mt-3 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-800">
