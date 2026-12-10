@@ -35,7 +35,7 @@ export default function Layout({
   return (
     <div className="flex min-h-screen w-full flex-col relative">
       <header className="fixed top-0 left-0 right-0 z-40 w-full bg-black/95 backdrop-blur-xs border-b border-white/10">
-        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 h-16 md:h-20 flex items-center justify-between gap-3">
+        <div className="mx-auto w-full max-w-7xl px-3 sm:px-6 lg:px-8 h-16 md:h-20 flex items-center justify-between gap-2 sm:gap-3">
           <Link
             href="/"
             className="shrink-0"
@@ -47,7 +47,7 @@ export default function Layout({
               width="0"
               height="0"
               sizes="100vw"
-              className="w-auto h-9 sm:h-11 md:h-[50px]"
+              className="w-auto h-7 sm:h-10 md:h-[50px]"
             />
           </Link>
           <nav className="hidden lg:flex items-center gap-6 xl:gap-10 text-[15px] xl:text-base font-medium text-white">
@@ -81,11 +81,11 @@ export default function Layout({
               Trở thành đối tác
             </Link>
           </nav>
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <ButtonOrder>
               <button
                 type="button"
-                className="bg-main hover:bg-hover text-black text-xs sm:text-sm md:text-[15px] px-3.5 sm:px-5 md:px-6 py-2 rounded-[28px] h-9 sm:h-10 md:h-11 font-bold cursor-pointer whitespace-nowrap transition-colors"
+                className="bg-main hover:bg-hover text-black text-xs sm:text-sm md:text-[15px] px-3 sm:px-5 md:px-6 py-2 rounded-[28px] h-9 sm:h-10 md:h-11 font-bold cursor-pointer whitespace-nowrap transition-colors"
               >
                 Đặt dịch vụ
               </button>
@@ -108,7 +108,7 @@ export default function Layout({
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label={mobileMenuOpen ? "Đóng menu" : "Mở menu"}
               aria-expanded={mobileMenuOpen}
-              className="lg:hidden inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-white/15 bg-zinc-900 text-white hover:border-main hover:text-main transition-colors"
+              className="lg:hidden inline-flex h-9 w-9 sm:h-10 sm:w-10 cursor-pointer items-center justify-center rounded-xl border border-white/15 bg-zinc-900 text-white hover:border-main hover:text-main transition-colors"
             >
               {mobileMenuOpen ? (
                 <X className="h-5 w-5" />

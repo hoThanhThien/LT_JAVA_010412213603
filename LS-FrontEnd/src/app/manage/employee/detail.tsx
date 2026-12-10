@@ -36,7 +36,8 @@ export const Detail = (props: {
         open={openViewDetail}
         destroyOnClose={true}
       >
-        <Descriptions title="Xem chi tiết" bordered column={1}>
+        <div className="overflow-x-auto">
+          <Descriptions title="Xem chi tiết" bordered size="small" column={1}>
           <Descriptions.Item label="Tài khoản">
             {dataViewDetail?.phone || dataViewDetail?.email || "Chưa cập nhật"}
           </Descriptions.Item>
@@ -81,12 +82,18 @@ export const Detail = (props: {
           </Descriptions.Item>
           <Descriptions.Item label="Hình ảnh">
             {formattedImage !== "" ? (
-              <Image width={200} src={formattedImage} alt="Image" />
+              <Image
+                width={180}
+                style={{ maxWidth: "100%", height: "auto" }}
+                src={formattedImage}
+                alt="Image"
+              />
             ) : (
               <span>Không có hình ảnh</span>
             )}
           </Descriptions.Item>
         </Descriptions>
+        </div>
       </Drawer>
     </>
   );

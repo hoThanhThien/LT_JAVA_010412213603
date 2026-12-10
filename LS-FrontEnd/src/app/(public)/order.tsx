@@ -281,7 +281,7 @@ export default function Order() {
                 control={form.control}
                 name="laundryShop.id"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem className="min-w-0">
                     <Label className="font-semibold">Chọn cửa hàng</Label>
                     <Select
                       value={
@@ -314,7 +314,7 @@ export default function Order() {
                           <SelectItem
                             key={shop.id}
                             value={shop.id.toString()}
-                            className="cursor-pointer"
+                            className="cursor-pointer whitespace-normal"
                           >
                             {shop.name} - {shop.address}
                           </SelectItem>
@@ -331,7 +331,7 @@ export default function Order() {
                   control={form.control}
                   name="serviceCategory.id"
                   render={({ field }) => (
-                    <FormItem>
+                    <FormItem className="min-w-0">
                       <Label className="font-semibold">Loại hình dịch vụ</Label>
                       <Select
                         key={`category-${effectiveShopId}`}
@@ -389,7 +389,7 @@ export default function Order() {
                   control={form.control}
                   name="service.id"
                   render={({ field }) => (
-                    <FormItem>
+                    <FormItem className="min-w-0">
                       <Label className="font-semibold">Dịch vụ</Label>
                       <Select
                         key={`service-${effectiveShopId}-${effectiveCategoryId}`}
@@ -447,7 +447,7 @@ export default function Order() {
                   control={form.control}
                   name="orderVolume"
                   render={({ field }) => (
-                    <FormItem>
+                    <FormItem className="min-w-0">
                       <Label className="font-semibold">
                         Số lượng / Khối lượng (kg)
                       </Label>
@@ -504,7 +504,7 @@ export default function Order() {
                   control={form.control}
                   name="phone"
                   render={({ field }) => (
-                    <FormItem>
+                    <FormItem className="min-w-0">
                       <Label className="inline-flex items-center gap-1.5 font-semibold">
                         <Phone className="h-3.5 w-3.5 text-gray-500" />
                         Số điện thoại liên hệ
@@ -524,7 +524,7 @@ export default function Order() {
                   control={form.control}
                   name="address"
                   render={({ field }) => (
-                    <FormItem>
+                    <FormItem className="min-w-0">
                       <Label className="inline-flex items-center gap-1.5 font-semibold">
                         <MapPin className="h-3.5 w-3.5 text-gray-500" />
                         Địa chỉ giao nhận

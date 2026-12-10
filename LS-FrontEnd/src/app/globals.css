@@ -149,3 +149,35 @@
   background-color: #ffbb00;
   transform: scale(1.05);
 }
+
+@media (max-width: 639px) {
+  .swiper-button-prev,
+  .swiper-button-next {
+    display: none;
+  }
+}
+
+.ant-pro-table-list-toolbar-container {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ant-pro-table-list-toolbar-right {
+  flex-wrap: wrap;
+}
+
+.ant-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+
+@media (max-width: 639px) {
+  .ant-modal {
+    max-width: calc(100vw - 24px) !important;
+  }
+
+  .ant-pro-table-list-toolbar-container {
+    padding-inline: 12px;
+  }
+}

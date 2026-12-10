@@ -460,7 +460,7 @@ export default function NhuongQuyen() {
         <Number />
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 items-center">
-        <div>
+        <div className="min-w-0">
           <FounderComment />
         </div>
         <div className="flex justify-center">

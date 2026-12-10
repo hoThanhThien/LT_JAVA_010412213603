@@ -160,7 +160,7 @@ export default function JobListings() {
         >
           {selectedJob && (
             <div className="space-y-4">
-              <DialogTitle className="text-xl font-bold text-gray-900 pr-6">
+              <DialogTitle className="text-lg sm:text-xl font-bold text-gray-900 pr-10">
                 {selectedJob.title}
               </DialogTitle>
               <div className="flex flex-wrap gap-3 text-xs sm:text-sm text-gray-600">

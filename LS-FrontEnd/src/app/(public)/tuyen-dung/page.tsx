@@ -166,7 +166,7 @@ export default function TuyenDung() {
           />
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 max-w-7xl mx-auto pt-14 sm:pt-20 items-center">
-          <div>
+          <div className="min-w-0">
             <StaffComment />
           </div>
           <div className="flex justify-center">

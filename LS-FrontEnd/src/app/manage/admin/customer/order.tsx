@@ -139,10 +139,10 @@ export default function CustomerAllOrder(props: {
           pagination={{
             defaultPageSize: 10,
             showSizeChanger: true,
-
+            responsive: true,
             showTotal: (total, range) => (
               <div>
-                {range[0]}-{range[1]} trên {total} rows
+                {range[0]}-{range[1]} trên {total} dòng
               </div>
             ),
           }}
