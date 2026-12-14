@@ -29,6 +29,13 @@ const paymentApiRequests = {
     return http.get<PaymentResType>(`/api/payments/status/${id}${query}`);
   },
 
+  verify: (id: number, guestToken?: string) => {
+    const query = guestToken
+      ? `?guestToken=${encodeURIComponent(guestToken)}`
+      : "";
+    return http.post<PaymentResType>(`/api/payments/verify/${id}${query}`, {});
+  },
+
   deeplinkApps: (os: "ios" | "android" = "android") =>
     http.get<{ message: string; data: DeeplinkAppType[] }>(
       `/api/payments/deeplink/apps?os=${os}`

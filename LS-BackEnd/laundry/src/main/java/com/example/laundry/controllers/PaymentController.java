@@ -2,6 +2,7 @@ package com.example.laundry.controllers;
 
 import com.example.laundry.client.CassoOpenPlatformClient;
 import com.example.laundry.dto.*;
+import com.example.laundry.services.BankStatementService;
 import com.example.laundry.services.PaymentService;
 import com.example.laundry.utils.ApiResponse;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +17,7 @@ import java.util.List;
 @RestController
 public class PaymentController {
     private final PaymentService paymentService;
+    private final BankStatementService bankStatementService;
 
     @GetMapping("/info/{orderId}")
     public ResponseEntity<PaymentResponse> getPaymentInfo(
@@ -33,6 +35,19 @@ public class PaymentController {
             @PathVariable Long orderId,
             @RequestParam(required = false) String guestToken) {
         return ResponseEntity.ok(paymentService.checkPaymentStatus(orderId, guestToken));
+    }
+
+    @PostMapping("/verify/{orderId}")
+    public ResponseEntity<ApiResponse<Object>> verifyPaymentNow(
+            @PathVariable Long orderId,
+            @RequestParam(required = false) String guestToken) {
+        ApiResponse<Object> initial = paymentService.checkPaymentStatus(orderId, guestToken);
+        if (initial.getData() instanceof java.util.Map<?, ?> dataMap
+                && com.example.laundry.models.order.PaymentStatus.PENDING.equals(dataMap.get("paymentStatus"))) {
+            bankStatementService.pollPendingOrdersWithTransactionsV3();
+            return ResponseEntity.ok(paymentService.checkPaymentStatus(orderId, guestToken));
+        }
+        return ResponseEntity.ok(initial);
     }
 
     @GetMapping("/deeplink/apps")

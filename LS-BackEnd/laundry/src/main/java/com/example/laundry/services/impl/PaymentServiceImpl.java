@@ -703,8 +703,8 @@ public class PaymentServiceImpl implements PaymentService {
 
         for (Order order : pendingOrders) {
             String transferContent = "LAUNDRY" + order.getId();
-            String orderCreatedDateVn = order.getCreatedAt() != null
-                    ? order.getCreatedAt().toInstant().atZone(vnZone).toLocalDate().toString()
+            String orderMinDateVn = order.getCreatedAt() != null
+                    ? order.getCreatedAt().toInstant().atZone(vnZone).toLocalDate().minusDays(1).toString()
                     : null;
 
             for (CreditTransactionCandidate tx : candidates) {
@@ -714,9 +714,9 @@ public class PaymentServiceImpl implements PaymentService {
                 if (!matchesTransferCodeAndAmount(tx.description(), tx.amount(), transferContent, order.getTotalAmount())) {
                     continue;
                 }
-                if (orderCreatedDateVn != null && tx.transactionDate() != null
+                if (orderMinDateVn != null && tx.transactionDate() != null
                         && !tx.transactionDate().isBlank()
-                        && tx.transactionDate().compareTo(orderCreatedDateVn) < 0) {
+                        && tx.transactionDate().compareTo(orderMinDateVn) < 0) {
                     continue;
                 }
 

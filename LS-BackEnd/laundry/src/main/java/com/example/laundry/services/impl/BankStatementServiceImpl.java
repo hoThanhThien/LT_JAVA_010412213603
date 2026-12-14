@@ -4,12 +4,14 @@ import com.example.laundry.client.CassoOpenPlatformClient;
 import com.example.laundry.dto.BankStatementDTOs;
 import com.example.laundry.dto.BankSyncRequest;
 import com.example.laundry.exceptions.CassoApiException;
+import com.example.laundry.models.order.PaymentStatus;
 import com.example.laundry.models.payment.BankConnectionState;
 import com.example.laundry.models.payment.BankSyncRun;
 import com.example.laundry.models.payment.BankTransaction;
 import com.example.laundry.repository.BankConnectionStateRepository;
 import com.example.laundry.repository.BankSyncRunRepository;
 import com.example.laundry.repository.BankTransactionRepository;
+import com.example.laundry.repository.OrderRepository;
 import com.example.laundry.services.BankStatementService;
 import com.example.laundry.services.PaymentService;
 import com.example.laundry.utils.ApiResponse;
@@ -58,6 +60,7 @@ public class BankStatementServiceImpl implements BankStatementService {
     private final BankTransactionRepository bankTransactionRepository;
     private final BankConnectionStateRepository bankConnectionStateRepository;
     private final BankSyncRunRepository bankSyncRunRepository;
+    private final OrderRepository orderRepository;
     private final PaymentService paymentService;
     private final TransactionTemplate transactionTemplate;
     private final ObjectMapper objectMapper = new ObjectMapper();
@@ -379,6 +382,40 @@ public class BankStatementServiceImpl implements BankStatementService {
         } catch (CassoApiException ex) {
             return new ApiResponse<>(ex.getMessage(),
                     new BankSyncRequest.BankSyncResultDTO("ERROR", 0, 0, List.of(), ex.getMessage()));
+        }
+    }
+
+    @Override
+    public void pollPendingOrdersWithTransactionsV3() {
+        if (!cassoClient.hasTransactionsCredentials()) {
+            log.debug("Skipping Casso Transactions V3 auto-poll (missing credentials or accounts)");
+            return;
+        }
+        if (orderRepository.findByPaymentStatus(PaymentStatus.PENDING).isEmpty()) {
+            log.debug("Skipping Casso Transactions V3 auto-poll (no pending orders)");
+            return;
+        }
+
+        LocalDate todayVn = LocalDate.now(VN_ZONE);
+        LocalDate fromDate = todayVn.minusDays(2);
+        try {
+            BankStatementDTOs.SyncResponse syncResponse = syncStatements(
+                    new BankStatementDTOs.SyncRequest("all", fromDate.toString(), todayVn.toString()));
+            if (syncResponse.getTotalSettledOrders() > 0) {
+                log.info("Casso Transactions V3 auto-settled {} pending order(s): {}",
+                        syncResponse.getTotalSettledOrders(), syncResponse.getSettledOrderIds());
+            } else {
+                for (BankStatementDTOs.SyncItemResult item : syncResponse.getResults()) {
+                    if (!item.isOk() && !"RATE_LIMIT".equalsIgnoreCase(item.getErrorCode())) {
+                        log.warn("Casso Transactions V3 auto-poll failed for {}: {} - {}",
+                                item.getAccountId(), item.getErrorCode(), item.getMessage());
+                    }
+                }
+            }
+        } catch (CassoApiException ex) {
+            log.warn("Casso Transactions V3 auto-poll error ({}): {}", ex.getErrorCode(), ex.getMessage());
+        } catch (Exception ex) {
+            log.warn("Casso Transactions V3 auto-poll unexpected error: {}", ex.getMessage());
         }
     }
 

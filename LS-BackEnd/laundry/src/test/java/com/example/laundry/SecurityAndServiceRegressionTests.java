@@ -1819,6 +1819,47 @@ class SecurityAndServiceRegressionTests {
   }
 
   @Test
+  void deeplinkFallsBackToStarterKeyWhenAppSecretMissingWhileTransactionsStrictlyRequiresSecret() {
+    org.springframework.web.client.RestTemplate mockRest = Mockito.mock(org.springframework.web.client.RestTemplate.class);
+    var props = new com.example.laundry.config.CassoOpenProperties();
+    props.setBaseUrl("https://openapi.casso.vn");
+    props.setAppId("app_189be91ffdfbc72632fd0508");
+    props.setAppSecret("");
+    var client = new com.example.laundry.client.CassoOpenPlatformClient(mockRest, props);
+
+    var starterToken = new com.example.laundry.client.CassoOpenPlatformClient.TokenResponse();
+    starterToken.setAccessToken("starter-jwt");
+    starterToken.setExpiresIn(900);
+    Mockito.when(mockRest.postForEntity(
+            Mockito.eq("https://openapi.casso.vn/oauth/token"),
+            Mockito.any(),
+            Mockito.eq(com.example.laundry.client.CassoOpenPlatformClient.TokenResponse.class)))
+        .thenReturn(org.springframework.http.ResponseEntity.ok(starterToken));
+
+    var appsResp = new com.example.laundry.client.CassoOpenPlatformClient.DeeplinkAppsResponse();
+    var mb = new com.example.laundry.client.CassoOpenPlatformClient.DeeplinkApp();
+    mb.setApp("mb");
+    mb.setAppName("MB Bank");
+    appsResp.setFiApps(java.util.List.of(mb));
+    Mockito.when(mockRest.exchange(
+            Mockito.eq("https://openapi.casso.vn/deeplink/v1/apps?os=android"),
+            Mockito.eq(org.springframework.http.HttpMethod.GET),
+            Mockito.any(),
+            Mockito.eq(com.example.laundry.client.CassoOpenPlatformClient.DeeplinkAppsResponse.class)))
+        .thenReturn(org.springframework.http.ResponseEntity.ok(appsResp));
+
+    // Deeplink succeeds using Casso public starter key even when CASSO_APP_SECRET is empty
+    var apps = client.listDeeplinkApps("android");
+    assertEquals(1, apps.size());
+    assertEquals("mb", apps.get(0).getApp());
+
+    // Transactions V3 strictly requires CASSO_APP_SECRET
+    var ex = assertThrows(com.example.laundry.exceptions.CassoApiException.class,
+        () -> client.getConnectionToken("acct_e8558b8aede1aabc42c57083"));
+    assertTrue(ex.getMessage().contains("Thiếu CASSO_APP_SECRET trong .env."));
+  }
+
+  @Test
   void cassoAccountConfigPairingGroupsMultiAccountConnectionsAndPreservesEmptyAndDedups() {
     var props = new com.example.laundry.config.CassoOpenProperties();
     props.setAccounts("0123456789, 9876543210, 1122334455, 0123456789, ");
@@ -1947,14 +1988,14 @@ class SecurityAndServiceRegressionTests {
               Mockito.eq(com.example.laundry.client.CassoOpenPlatformClient.TokenResponse.class)))
           .thenReturn(org.springframework.http.ResponseEntity.ok(oauthToken));
 
-      var claimNode1 = mapper.readTree("{\"results\":[{\"account_id\":\"acct_conn1\",\"ok\":true,\"access_token\":\"pt_secret_1\"}]}");
-      var claimNode2 = mapper.readTree("{\"results\":[{\"account_id\":\"acct_conn1\",\"ok\":true,\"access_token\":\"pt_secret_2\"}]}");
+      String claimJson1 = "{\"results\":[{\"account_id\":\"acct_conn1\",\"ok\":true,\"access_token\":\"pt_secret_1\"}]}";
+      String claimJson2 = "{\"results\":[{\"account_id\":\"acct_conn1\",\"ok\":true,\"access_token\":\"pt_secret_2\"}]}";
       Mockito.when(mockRest.postForObject(
               Mockito.eq("https://openapi.casso.vn/transactions/v1/grant/claim"),
               Mockito.any(),
-              Mockito.eq(com.fasterxml.jackson.databind.JsonNode.class)))
-          .thenReturn(claimNode1)
-          .thenReturn(claimNode2);
+              Mockito.eq(String.class)))
+          .thenReturn(claimJson1)
+          .thenReturn(claimJson2);
 
       String txPayloadJson = String.format("""
           {
@@ -2000,7 +2041,6 @@ class SecurityAndServiceRegressionTests {
             ]
           }
           """, todayStr, todayStr, pendingOrderId, pendingOrderId, todayStr, todayStr, pendingOrderId, pendingOrderId, todayStr, todayStr, todayStr, todayStr);
-      var txJsonNode = mapper.readTree(txPayloadJson);
 
       var invalidGrantEx = org.springframework.web.client.HttpClientErrorException.create(
           org.springframework.http.HttpStatus.BAD_REQUEST,
@@ -2020,10 +2060,10 @@ class SecurityAndServiceRegressionTests {
               Mockito.argThat((java.net.URI u) -> u != null && u.toString().contains("/transactions/v1/transactions")),
               Mockito.eq(org.springframework.http.HttpMethod.GET),
               Mockito.any(),
-              Mockito.eq(com.fasterxml.jackson.databind.JsonNode.class)))
-          .thenReturn(org.springframework.http.ResponseEntity.ok(txJsonNode))
+              Mockito.eq(String.class)))
+          .thenReturn(org.springframework.http.ResponseEntity.ok(txPayloadJson))
           .thenThrow(invalidGrantEx)
-          .thenReturn(org.springframework.http.ResponseEntity.ok(txJsonNode))
+          .thenReturn(org.springframework.http.ResponseEntity.ok(txPayloadJson))
           .thenThrow(identityReqEx);
 
       // 2) First POST /sync pulls multi-account data, dedups in-batch duplicate, settles HERAMO order, and hides secrets
@@ -2051,7 +2091,7 @@ class SecurityAndServiceRegressionTests {
           uriCaptor.capture(),
           Mockito.eq(org.springframework.http.HttpMethod.GET),
           entityCaptor.capture(),
-          Mockito.eq(com.fasterxml.jackson.databind.JsonNode.class));
+          Mockito.eq(String.class));
       assertTrue(uriCaptor.getValue().toString().contains("accountNumber=0375227764,9999888877")
           || uriCaptor.getValue().toString().contains("accountNumber=0375227764%2C9999888877"));
       assertEquals("pt_secret_1", entityCaptor.getValue().getHeaders().getFirst("x-cas-authorization"));
@@ -2101,7 +2141,7 @@ class SecurityAndServiceRegressionTests {
           Mockito.any(java.net.URI.class),
           Mockito.eq(org.springframework.http.HttpMethod.GET),
           Mockito.any(),
-          Mockito.eq(com.fasterxml.jackson.databind.JsonNode.class));
+          Mockito.eq(String.class));
 
       // 5) Age cooldown >61s -> triggers 400 INVALID_GRANT -> reclaims pt_secret_2 -> retries once & inserts 0 (all skipped!)
       for (var run : bankSyncRunRepository.findAll()) {
@@ -2134,6 +2174,45 @@ class SecurityAndServiceRegressionTests {
               .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
           .andExpect(status().isOk())
           .andExpect(jsonPath("$.data.allConfiguredAccounts[0].status").value("pending"));
+
+      // 7) POST /api/payments/verify/{orderId} settles pending decimal-volume order via Casso V3 ("MBVCB.LAUNDRY<id> CK")
+      String verifyOrderBody = String.format(
+          "{\"laundryShop\":{\"id\":%d},\"serviceCategory\":{\"id\":%d},\"service\":{\"id\":%d},\"orderVolume\":0.1,\"username\":\"Tx Cust\",\"phone\":\"%s\",\"address\":\"Q1\",\"instructions\":\"\",\"imgProduct\":\"\"}",
+          shop.getId(), catId, svcId, custPhone);
+      Long verifyOrderId = ((Number) JsonPath.read(mockMvc.perform(post("/customer/orders/create")
+              .header(HttpHeaders.AUTHORIZATION, "Bearer " + custToken)
+              .contentType(MediaType.APPLICATION_JSON).content(verifyOrderBody))
+          .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(), "$.data.id")).longValue();
+
+      bankSyncRunRepository.deleteAll();
+      String verifyTxJson = String.format("""
+          {
+            "accounts": [{"accountNumber": "0375227764", "accountName": "HO THANH THIEN"}],
+            "transactions": [{
+              "accountNumber": "0375227764",
+              "transactionDate": "%s",
+              "transactionDateTime": "%sT00:59:00+07:00",
+              "amount": 5000,
+              "reference": "FT-VERIFY-%d",
+              "description": "MBVCB.LAUNDRY%d CK",
+              "runningBalance": 135000
+            }]
+          }
+          """, todayStr, todayStr, verifyOrderId, verifyOrderId);
+      Mockito.when(mockRest.exchange(
+              Mockito.argThat((java.net.URI u) -> u != null && u.toString().contains("/transactions/v1/transactions")),
+              Mockito.eq(org.springframework.http.HttpMethod.GET),
+              Mockito.any(),
+              Mockito.eq(String.class)))
+          .thenReturn(org.springframework.http.ResponseEntity.ok(verifyTxJson));
+
+      mockMvc.perform(post("/api/payments/verify/" + verifyOrderId))
+          .andExpect(status().isUnauthorized());
+
+      mockMvc.perform(post("/api/payments/verify/" + verifyOrderId)
+              .header(HttpHeaders.AUTHORIZATION, "Bearer " + custToken))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.data.paymentStatus").value("PAID"));
     } finally {
       ReflectionTestUtils.setField(targetClient, "restTemplate", originalRest);
       ReflectionTestUtils.setField(targetClient, "connectionTokens", new java.util.concurrent.ConcurrentHashMap<String, String>());

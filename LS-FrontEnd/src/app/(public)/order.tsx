@@ -60,6 +60,7 @@ export default function Order() {
   } = useAuthStore();
   const [shopId, setShopId] = useState<number>(0);
   const [categoryId, setCategoryId] = useState<number>(0);
+  const [volumeInput, setVolumeInput] = useState<string>("1");
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const [previewAvatar, setPreviewAvatar] = useState("");
 
@@ -224,6 +225,7 @@ export default function Order() {
     });
     setShopId(0);
     setCategoryId(0);
+    setVolumeInput("1");
     setPreviewAvatar("");
   };
 
@@ -501,18 +503,40 @@ export default function Order() {
                         Số lượng / Khối lượng (kg)
                       </Label>
                       <input
-                        type="number"
-                        min={0.5}
-                        step="0.5"
+                        type="text"
+                        inputMode="decimal"
+                        placeholder="Ví dụ: 1 hoặc 0.5"
                         className="block w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#ffbb00] focus:ring-2 focus:ring-[#ffbb00]/30 focus:outline-none"
                         name={field.name}
-                        onBlur={field.onBlur}
                         ref={field.ref}
+                        value={volumeInput}
                         onChange={(e) => {
-                          const parsed = parseFloat(e.target.value);
+                          const normalized = e.target.value.replace(/,/g, ".");
+                          if (!/^\d*(\.\d*)?$/.test(normalized)) {
+                            return;
+                          }
+                          setVolumeInput(normalized);
+                          if (normalized === "" || normalized === ".") {
+                            field.onChange(0);
+                            return;
+                          }
+                          const parsed = parseFloat(normalized);
                           field.onChange(Number.isFinite(parsed) ? parsed : 0);
                         }}
-                        value={field.value || ""}
+                        onBlur={() => {
+                          if (volumeInput.startsWith(".")) {
+                            const fixed = `0${volumeInput}`;
+                            setVolumeInput(fixed);
+                            const parsed = parseFloat(fixed);
+                            field.onChange(Number.isFinite(parsed) ? parsed : 0);
+                          } else if (volumeInput.endsWith(".")) {
+                            const trimmed = volumeInput.slice(0, -1);
+                            setVolumeInput(trimmed);
+                            const parsed = parseFloat(trimmed);
+                            field.onChange(Number.isFinite(parsed) ? parsed : 0);
+                          }
+                          field.onBlur();
+                        }}
                       />
                       <FormMessage />
                     </FormItem>

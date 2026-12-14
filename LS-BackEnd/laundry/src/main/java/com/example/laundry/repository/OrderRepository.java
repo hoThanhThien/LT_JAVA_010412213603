@@ -41,7 +41,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     List<Order> findByPaymentStatus(PaymentStatus paymentStatus);
 
-    @Modifying
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE Order o SET o.paymentStatus = :newStatus, o.updatedAt = :updatedAt WHERE o.id = :orderId AND o.paymentStatus = :expectedStatus")
     int updatePaymentStatusIfMatches(@Param("orderId") Long orderId,
                                      @Param("expectedStatus") PaymentStatus expectedStatus,

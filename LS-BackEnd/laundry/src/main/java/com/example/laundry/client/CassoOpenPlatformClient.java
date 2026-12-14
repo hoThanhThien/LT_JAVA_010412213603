@@ -29,6 +29,8 @@ public class CassoOpenPlatformClient {
 
     private static final int CLAIM_BATCH_SIZE = 10;
     private static final int MAX_ACCOUNT_NUMBERS_PER_CALL = 50;
+    private static final String STARTER_APP_ID = "trial-app_3c1e7aa6dabfbc3b9e51517e";
+    private static final String STARTER_APP_SECRET = "sec_JNc1O6gF313FJOiG6IfejyTcVkc7G3xI";
 
     private final RestTemplate restTemplate;
     private final CassoOpenProperties properties;
@@ -36,6 +38,8 @@ public class CassoOpenPlatformClient {
 
     private final Object tokenLock = new Object();
     private final AtomicReference<CachedToken> cachedToken = new AtomicReference<>();
+    private final Object starterTokenLock = new Object();
+    private final AtomicReference<CachedToken> starterCachedToken = new AtomicReference<>();
     private final Map<String, String> connectionTokens = new ConcurrentHashMap<>();
 
     private record CachedToken(String accessToken, long expiresAtMillis) {
@@ -121,6 +125,13 @@ public class CassoOpenPlatformClient {
         return parseConfiguredAccounts().connections();
     }
 
+    public boolean hasTransactionsCredentials() {
+        return properties.getBaseUrl() != null && !properties.getBaseUrl().isBlank()
+                && properties.getAppId() != null && !properties.getAppId().isBlank()
+                && properties.getAppSecret() != null && !properties.getAppSecret().isBlank()
+                && !connections().isEmpty();
+    }
+
     private void requireOpenPlatformConfig() {
         if (properties.getBaseUrl() == null || properties.getBaseUrl().isBlank()) {
             throw new CassoApiException(HttpStatus.BAD_REQUEST, "MISSING_ENV", "Thiếu CASSO_OPEN_API_URL trong .env.");
@@ -140,22 +151,44 @@ public class CassoOpenPlatformClient {
 
     public String getAccessToken(boolean forceRefresh) {
         requireOpenPlatformConfig();
+        return fetchToken(
+                properties.getAppId().trim(),
+                properties.getAppSecret().trim(),
+                cachedToken,
+                tokenLock,
+                forceRefresh
+        );
+    }
 
-        CachedToken existing = cachedToken.get();
+    private String getStarterAccessToken(boolean forceRefresh) {
+        if (properties.getBaseUrl() == null || properties.getBaseUrl().isBlank()) {
+            throw new CassoApiException(HttpStatus.BAD_REQUEST, "MISSING_ENV", "Thiếu CASSO_OPEN_API_URL trong .env.");
+        }
+        return fetchToken(STARTER_APP_ID, STARTER_APP_SECRET, starterCachedToken, starterTokenLock, forceRefresh);
+    }
+
+    private String fetchToken(
+            String appId,
+            String appSecret,
+            AtomicReference<CachedToken> targetRef,
+            Object lock,
+            boolean forceRefresh
+    ) {
+        CachedToken existing = targetRef.get();
         if (!forceRefresh && existing != null && !existing.isExpiringSoon()) {
             return existing.accessToken();
         }
 
-        synchronized (tokenLock) {
-            CachedToken current = cachedToken.get();
+        synchronized (lock) {
+            CachedToken current = targetRef.get();
             if (!forceRefresh && current != null && !current.isExpiringSoon()) {
                 return current.accessToken();
             }
 
             String url = normalizedBaseUrl() + "/oauth/token";
             Map<String, String> body = new HashMap<>();
-            body.put("app_id", properties.getAppId().trim());
-            body.put("app_secret", properties.getAppSecret().trim());
+            body.put("app_id", appId);
+            body.put("app_secret", appSecret);
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
@@ -170,7 +203,7 @@ public class CassoOpenPlatformClient {
                 }
                 long ttlMs = payload.getExpiresIn() > 0 ? payload.getExpiresIn() * 1000L : 900_000L;
                 CachedToken fresh = new CachedToken(payload.getAccessToken(), System.currentTimeMillis() + ttlMs);
-                cachedToken.set(fresh);
+                targetRef.set(fresh);
                 return fresh.accessToken();
             } catch (HttpStatusCodeException ex) {
                 throw mapUpstreamCassoException(ex, null, true);
@@ -324,6 +357,18 @@ public class CassoOpenPlatformClient {
         return new CassoApiException(status, code, vnMsg, parsed.upstreamMessage());
     }
 
+    private JsonNode parseJsonTree(String raw, String contextLabel) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            return objectMapper.readTree(raw);
+        } catch (Exception ex) {
+            throw new CassoApiException(HttpStatus.BAD_GATEWAY, "INVALID_JSON_RESPONSE",
+                    "Phản hồi JSON không hợp lệ từ " + contextLabel);
+        }
+    }
+
     public Map<String, ClaimItemResult> claimConnectionTokens(List<String> accountIds) {
         if (accountIds == null || accountIds.isEmpty()) {
             return Map.of();
@@ -345,10 +390,11 @@ public class CassoOpenPlatformClient {
             List<String> batch = uniqueIds.subList(start, Math.min(start + CLAIM_BATCH_SIZE, uniqueIds.size()));
             Map<String, Object> body = Map.of("account_ids", batch);
 
-            JsonNode root = executeWithBearer(headers -> {
+            String rawClaim = executeWithBearer(headers -> {
                 HttpEntity<Map<String, Object>> entity = new HttpEntity<>(body, headers);
-                return restTemplate.postForObject(claimUrl, entity, JsonNode.class);
+                return restTemplate.postForObject(claimUrl, entity, String.class);
             });
+            JsonNode root = parseJsonTree(rawClaim, "Casso grant/claim");
 
             if (root == null || !root.has("results") || !root.get("results").isArray()) {
                 throw new CassoApiException(HttpStatus.BAD_GATEWAY, "INVALID_CLAIM_RESPONSE",
@@ -459,11 +505,12 @@ public class CassoOpenPlatformClient {
 
         URI uri = builder.build().encode().toUri();
 
-        JsonNode root = executeWithBearerInternal(headers -> {
+        String rawTx = executeWithBearerInternal(headers -> {
             headers.set("x-cas-authorization", ptToken);
             HttpEntity<Void> entity = new HttpEntity<>(headers);
-            return restTemplate.exchange(uri, HttpMethod.GET, entity, JsonNode.class).getBody();
+            return restTemplate.exchange(uri, HttpMethod.GET, entity, String.class).getBody();
         }, accountId);
+        JsonNode root = parseJsonTree(rawTx, "Casso Transactions V3");
 
         if (root == null) {
             throw new CassoApiException(HttpStatus.BAD_GATEWAY, "EMPTY_RESPONSE",
@@ -519,13 +566,40 @@ public class CassoOpenPlatformClient {
     }
 
     private <T> T executeLegacyWithBearer(Function<HttpHeaders, T> call, String fallbackError) {
+        boolean hasPrimaryCreds = properties.getAppId() != null && !properties.getAppId().isBlank()
+                && properties.getAppSecret() != null && !properties.getAppSecret().isBlank();
+        if (!hasPrimaryCreds) {
+            return executeLegacyWithTokenProvider(call, false, fallbackError);
+        }
+
         try {
-            String token = getAccessToken(false);
+            return executeLegacyWithTokenProvider(call, true, fallbackError);
+        } catch (ResponseStatusException primaryEx) {
+            // App mới có thể chỉ bật quyền Transactions; fallback về Starter Key cho PayKit/Deeplink khi 403 scope
+            if (primaryEx.getStatusCode().value() == 403 && !STARTER_APP_ID.equals(properties.getAppId().trim())) {
+                log.info("Primary Casso app lacks scope for Deeplink/PayKit (403); falling back to public starter key");
+                return executeLegacyWithTokenProvider(call, false, fallbackError);
+            }
+            throw primaryEx;
+        }
+    }
+
+    private <T> T executeLegacyWithTokenProvider(
+            Function<HttpHeaders, T> call,
+            boolean usePrimary,
+            String fallbackError
+    ) {
+        try {
+            String token = usePrimary ? getAccessToken(false) : getStarterAccessToken(false);
             try {
                 return call.apply(bearerHeaders(token));
             } catch (HttpClientErrorException.Unauthorized ex) {
-                cachedToken.set(null);
-                String freshToken = getAccessToken(true);
+                if (usePrimary) {
+                    cachedToken.set(null);
+                } else {
+                    starterCachedToken.set(null);
+                }
+                String freshToken = usePrimary ? getAccessToken(true) : getStarterAccessToken(true);
                 try {
                     return call.apply(bearerHeaders(freshToken));
                 } catch (HttpStatusCodeException retryEx) {

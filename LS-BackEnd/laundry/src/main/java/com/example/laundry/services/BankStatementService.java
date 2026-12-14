@@ -15,4 +15,6 @@ public interface BankStatementService {
     BankStatementDTOs.SyncResponse syncStatements(BankStatementDTOs.SyncRequest request);
 
     ApiResponse<BankSyncRequest.BankSyncResultDTO> syncRecentIntoOrdersForPaymentConsole();
+
+    void pollPendingOrdersWithTransactionsV3();
 }
